@@ -176,12 +176,12 @@ function makeRound(i, used) {
   return { i, lvl: l, cards: shuffle([...reals, ...imps]) };
 }
 function fresh() {
-  return { roundIndex: 0, used: [], round: makeRound(0, []), selected: null, score: 0, streak: 0, best: 0, ok: 0, ko: 0, phase: "intro" };
+  return { roundIndex: 0, used: [], round: makeRound(0, []), selected: null, score: 0, streak: 0, best: 0, ok: 0, ko: 0, lives: 1, phase: "intro" };
 }
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(SKEY));
-    if (s && s.round && Array.isArray(s.round.cards) && s.round.cards.length === 4) return s;
+    if (s && s.round && Array.isArray(s.round.cards) && s.round.cards.length === 4) { if (typeof s.lives !== "number") s.lives = 1; return s; }
   } catch (e) {}
   return null;
 }
@@ -244,11 +244,12 @@ function render() {
   const head = $(`<header class="bar">
     <div>
       <h1>🐾 Quel animal ne <span>rencontrerez-vous jamais</span> ?</h1>
-      <p class="sub">Une seule vie. Repérez l'animal que vous ne croiserez jamais.</p>
+      <p class="sub">Une vie de secours. Repérez l'animal que vous ne croiserez jamais.</p>
     </div>
     <div class="stats">
       <div class="chip"><b>${S.score}</b><small>Points</small></div>
       <div class="chip"><b>🔥 ${S.streak}</b><small>Série</small></div>
+      <div class="chip" title="Vie de secours : permet de survivre à une erreur"><b>${S.lives > 0 ? "❤️" : "🖤"}</b><small>${S.lives > 0 ? "Filet" : "Plus de filet"}</small></div>
       <div class="chip record${pulseRecord ? " pulse" : ""}" title="Meilleure série, toutes parties"><b>🏆 ${R.bestStreak}</b><small>Record</small></div>
       <button class="soundbtn" id="mute" aria-label="${muted ? "Activer" : "Couper"} les sons">${muted ? "🔇" : "🔊"}</button>
     </div>
@@ -272,7 +273,7 @@ function render() {
       <div class="banner ${good ? "good" : "bad"}">
         ${good
           ? `🎉 Bien vu ! Vous ne rencontrerez jamais celui-là. +1 point.${S.streak >= 3 ? ` Série de ${S.streak} 🔥` : ""} Lisez les explications avant de continuer 😉`
-          : "💀 Raté ! Celui-là, en revanche, vous pourriez le croiser…"}
+          : `💀 Raté ! Celui-là, en revanche, vous pourriez le croiser…${S.lives >= 0 && S.phase === "playing" ? " ❤️ Vie de secours consommée : la partie continue, plus de filet !" : ""}`}
       </div>`));
   }
 
@@ -282,7 +283,7 @@ function render() {
       <h2>Quel animal ne rencontrerez-vous jamais ?</h2>
       <p class="rules">À chaque manche, <b>4 cartes</b> d'animaux s'affichent. <b>Un seul</b> est un animal que vous ne rencontrerez <b>jamais</b> : soit une créature <b>mythologique ou imaginaire</b> (qui n'a jamais existé), soit une espèce <b>disparue</b> (qui a existé, mais n'existe plus).</p>
       <p class="rules">Cliquez sur celui qui vous semble <b>le moins réel des quatre</b>. Plus les manches avancent, plus les imposteurs deviennent <b>plausibles</b> et les animaux réels <b>étranges</b>… jusqu'au niveau IMPOSSIBLE.</p>
-      <p class="rules">⚠️ Une seule vie : une erreur et la partie s'arrête. Chaque bonne réponse rapporte 1 point, les explications s'affichent après chaque manche.</p>
+      <p class="rules">⚠️ Vous avez une <b>vie de secours</b> : à la première erreur, la partie continue, mais à la deuxième, elle s'arrête. Chaque bonne réponse rapporte 1 point, les explications s'affichent après chaque manche.</p>
       <button class="main go" id="start">Commencer 🎮</button>
       <div class="mp-menu-row">
         <button class="main" id="mp-create">👥 Créer une partie en ligne</button>
@@ -379,7 +380,8 @@ function pick(n) {
     S.score += 1; S.ok += 1;
     sound("good");
   } else {
-    S.streak = 0; S.ko += 1; S.phase = "gameover";
+    S.streak = 0; S.ko += 1;
+    if (S.lives > 0) { S.lives -= 1; } else { S.phase = "gameover"; }
     sound("bad");
   }
   S.selected = n;
