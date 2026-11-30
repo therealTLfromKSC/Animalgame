@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quel animal ne rencontrerez-vous jamais ?</title>
+<style>
+  :root {
+    --emerald: #34d399; --rose: #fb7185; --violet: #a78bfa; --sky: #38bdf8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 50% 0%, #12314f, #020617 70%);
+    background-attachment: fixed;
+    color: #fff; min-height: 100vh;
+  }
+  .wrap { max-width: 56rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; display: flex; flex-direction: column; gap: 1.1rem; }
+  h1 { font-size: clamp(1.3rem, 4vw, 1.9rem); font-weight: 800; }
+  h1 span { background: linear-gradient(90deg, #7dd3fc, #a78bfa); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { color: rgba(255,255,255,.5); font-size: .85rem; margin-top: .15rem; }
+
+  header.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; }
+  .stats { display: flex; gap: .45rem; }
+  .chip { background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.08); border-radius: .8rem; padding: .45rem .8rem; text-align: center; min-width: 4.2rem; }
+  .chip b { font-size: 1.05rem; display: block; line-height: 1.1; }
+  .chip small { font-size: .58rem; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.5); }
+  .chip.record.pulse { animation: pulse .6s ease; }
+  @keyframes pulse { 0% { transform: scale(1); box-shadow: none; } 40% { transform: scale(1.12); box-shadow: 0 0 24px rgba(52,211,153,.6); } 100% { transform: scale(1); } }
+
+  .roundbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; font-size: .85rem; }
+  .pill { border-radius: 999px; padding: .3rem .8rem; font-weight: 600; }
+  .pill.lvl-easy { background: #d1fae5; color: #065f46; }
+  .pill.lvl-mid { background: #fef3c7; color: #92400e; }
+  .pill.lvl-hard { background: #ffe4e6; color: #9f1239; }
+  .pill.lvl-vhard { background: #ede9fe; color: #5b21b6; }
+  .pill.lvl-imp { background: #e2e8f0; color: #0f172a; }
+  .count { color: rgba(255,255,255,.4); }
+
+  .banner { border-radius: .8rem; padding: .7rem 1rem; font-size: .88rem; font-weight: 600; border: 1px solid; animation: slideDown .3s ease-out both; }
+  .banner.good { border-color: rgba(52,211,153,.5); background: rgba(52,211,153,.13); color: #6ee7b7; }
+  .banner.bad { border-color: rgba(251,113,133,.5); background: rgba(251,113,133,.13); color: #fda4af; }
+  @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+
+  .grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+  @media (min-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
+
+  .card {
+    border-radius: 1rem; overflow: hidden; border: 1px solid rgba(255,255,255,.1);
+    background: rgba(255,255,255,.07); backdrop-filter: blur(6px);
+    display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,.35);
+    transition: transform .2s, background .2s, border-color .2s;
+    animation: cardIn .5s cubic-bezier(.22,1,.36,1) both;
+    touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .card.play { cursor: pointer; }
+  .card.play:hover { transform: translateY(-4px); background: rgba(255,255,255,.11); border-color: rgba(255,255,255,.25); }
+  .card.win { background: rgba(251,113,133,.16); border: 2px solid #fb7185; }
+  .card.ok-imp { background: rgba(251,113,133,.16); border: 2px solid #fb7185; }
+  .card.miss { background: rgba(52,211,153,.1); border-color: rgba(52,211,153,.4); opacity: .85; }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: none; } }
+  .card .imgwrap { padding: .7rem .7rem 0; }
+  .card img, .card .emo { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: .7rem; display: block; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+  .card .emo { display: flex; align-items: center; justify-content: center; font-size: 3.4rem; background: rgba(0,0,0,.25); }
+  .card img.dim, .card .emo.dim { opacity: .85; filter: saturate(.8); }
+  .card .zoomable { transition: transform .35s ease; }
+  .card.play:hover .zoomable { transform: scale(1.025); }
+  .card .name { text-align: center; font-weight: 800; font-size: 1.05rem; padding: .95rem .5rem .1rem; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+  .card .badge { align-self: center; margin: .3rem 0 .5rem; border-radius: 999px; padding: .12rem .55rem; font-size: .66rem; font-weight: 800; letter-spacing: .03em; }
+  .badge.real { background: #10b981; } .badge.fake { background: #f43f5e; } .badge.gone { background: #8b5cf6; }
+  .card .expl { background: rgba(0,0,0,.5); padding: .7rem .9rem; font-size: .8rem; line-height: 1.4; color: rgba(255,255,255,.87); }
+  .card .expl button { margin-top: .5rem; background: rgba(255,255,255,.15); border: 0; border-radius: .5rem; padding: .3rem .7rem; color: #fff; font-weight: 700; font-size: .72rem; cursor: pointer; }
+  .card .expl button:hover { background: rgba(255,255,255,.28); }
+
+  .actions { display: flex; justify-content: space-between; gap: .8rem; }
+  button.ghost { background: transparent; border: 1px solid rgba(255,255,255,.18); color: rgba(255,255,255,.75); border-radius: .8rem; padding: .55rem 1rem; font-size: .85rem; font-weight: 600; cursor: pointer; transition: background .2s; }
+  button.ghost:hover { background: rgba(255,255,255,.09); }
+  button.main { background: #fff; color: #0f172a; border: 0; border-radius: .8rem; padding: .6rem 1.4rem; font-size: .88rem; font-weight: 800; cursor: pointer; transition: transform .15s, opacity .2s; }
+  button.main:hover:not(:disabled) { transform: scale(1.05); }
+  button.main:disabled { opacity: .3; cursor: default; }
+  button:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 2px; }
+
+  .panel { border-radius: 1rem; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); padding: 2rem 1.5rem; text-align: center; animation: popIn .3s ease-out both; }
+  @keyframes popIn { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+  .panel .big { font-size: 3rem; }
+  .panel h2 { font-size: 1.6rem; margin-top: .4rem; }
+  .panel p.rules { text-align: left; max-width: 34rem; margin: .8rem auto 0; font-size: .87rem; line-height: 1.55; color: rgba(255,255,255,.82); }
+  .panel .resultstats { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-top: 1rem; font-size: .85rem; }
+  .panel .resultstats span { background: rgba(255,255,255,.09); border-radius: .8rem; padding: .45rem .9rem; }
+  .panel .alltime { margin-top: .6rem; font-size: .72rem; color: rgba(255,255,255,.42); }
+  .panel .go { margin-top: 1.4rem; font-size: 1rem; padding: .8rem 2rem; }
+  .panel .hint { margin-top: 1rem; font-size: .72rem; color: rgba(255,255,255,.4); }
+  .panel.dead { border-color: rgba(251,113,133,.4); background: rgba(76,5,35,.5); }
+  .target { color: #fda4af; font-weight: 800; }
+
+  .kbd { display: inline-block; border: 1px solid rgba(255,255,255,.25); border-bottom-width: 2px; border-radius: .3rem; padding: 0 .35rem; font-size: .72rem; color: rgba(255,255,255,.75); }
+
+  .modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.72); padding: 1rem; }
+  .modal .box { width: 100%; max-width: 32rem; max-height: 90vh; overflow: auto; background: #0f172a; border: 1px solid rgba(255,255,255,.18); border-radius: 1rem; padding: 1.4rem; animation: popIn .25s ease-out both; }
+  .modal .head { display: flex; gap: 1rem; align-items: center; }
+  .modal .head img { width: 10.5rem; aspect-ratio: 4/3; object-fit: cover; border-radius: .8rem; box-shadow: 0 6px 20px rgba(0,0,0,.5); }
+  .modal .head .emo { font-size: 2.6rem; }
+  .modal h3 { font-size: 1.25rem; }
+  .modal .kind { font-size: .7rem; font-weight: 800; }
+  .modal .kind.real { color: var(--emerald); } .modal .kind.fake { color: var(--rose); } .modal .kind.gone { color: var(--violet); }
+  .modal .tag { margin-top: .8rem; border-radius: .5rem; padding: .5rem .8rem; font-size: .82rem; }
+  .modal .tag.gone { background: rgba(139,92,246,.15); color: #c4b5fd; }
+  .modal .tag.fake { background: rgba(244,63,94,.15); color: #fda4af; }
+  .modal .tag.real { background: rgba(16,185,129,.15); color: #6ee7b7; }
+  .modal .m { margin-top: .9rem; font-size: .87rem; line-height: 1.55; color: rgba(255,255,255,.88); }
+  .modal a.wiki { display: inline-block; margin-top: .9rem; background: #0284c7; color: #fff; border-radius: .8rem; padding: .5rem 1rem; font-size: .82rem; font-weight: 700; text-decoration: none; }
+  .modal a.wiki:hover { background: #0ea5e9; }
+  .modal button.close { margin-top: .9rem; width: 100%; }
+
+  .toast { position: fixed; bottom: 1.2rem; left: 50%; transform: translateX(-50%); background: rgba(15,23,42,.95); border: 1px solid rgba(255,255,255,.2); color: #fff; font-size: .8rem; font-weight: 600; border-radius: .7rem; padding: .55rem 1rem; z-index: 60; animation: slideDown .25s ease-out both; }
+  .homebtn { position: fixed; left: 1rem; bottom: 1rem; z-index: 55; padding: .45rem .85rem; font-size: .78rem; }
+  .soundbtn { background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.08); border-radius: .8rem; padding: .45rem .6rem; cursor: pointer; font-size: 1rem; }
+  footer { text-align: center; color: rgba(255,255,255,.28); font-size: .68rem; margin-top: 1.5rem; }
+
+
+  /* --- multijoueur en ligne --- */
+  .mp-menu-row { display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
+  .mp-input { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); color: #fff; border-radius: .8rem; padding: .6rem .9rem; font-size: .95rem; width: 100%; max-width: 18rem; }
+  .mp-input:focus { outline: 2px solid #7dd3fc; }
+  .mp-code { font-size: 2.6rem; font-weight: 900; letter-spacing: .35em; background: linear-gradient(90deg,#7dd3fc,#a78bfa); -webkit-background-clip: text; background-clip: text; color: transparent; margin: .4rem 0; }
+  .players { display: flex; flex-direction: column; gap: .5rem; max-width: 22rem; margin: 1rem auto; }
+  .player { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: .8rem; padding: .6rem 1rem; font-weight: 700; }
+  .player.me { border-color: #7dd3fc; }
+  .player .dot { font-size: 1.05rem; }
+  .timerbar { height: .45rem; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; margin: .2rem 0 1rem; }
+  .timerbar i { display: block; height: 100%; background: linear-gradient(90deg,#34d399,#38bdf8); border-radius: 999px; transition: width .12s linear; }
+  .timerbar.low i { background: linear-gradient(90deg,#fbbf24,#fb7185); }
+  .scores { width: 100%; max-width: 26rem; margin: .8rem auto 0; border-collapse: collapse; font-size: .9rem; }
+  .scores th, .scores td { padding: .45rem .6rem; text-align: left; border-bottom: 1px solid rgba(255,255,255,.09); }
+  .scores th.num, .scores td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .scores tr.me td { color: #7dd3fc; font-weight: 800; }
+  .mp-wait { text-align: center; color: rgba(255,255,255,.55); font-size: .82rem; margin-top: .8rem; }
+  .card.chosen { border: 2px solid #38bdf8; opacity: .92; }
+
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<button id="homebtn" class="ghost homebtn" hidden>⬅ Menu</button>
+<script>
+"use strict";
+const DATA = [{"n":"Vache","kind":"real","score":4,"e":"🐄","u":"DOM","d":"Quadrupède domestiqué élevé pour son lait et sa viande.","m":"Domestiquée il y a environ 10 000 ans à partir de l'aurochs, aujourd'hui disparu. Plus de 800 races dans le monde.","w":"https://fr.wikipedia.org/wiki/Vache"},{"n":"Lion","kind":"real","score":4,"e":"🦁","u":"VU","d":"Grand félin africain vivant en troupeaux.","m":"Le seul félin vraiment social : les lionnes chassent ensemble, les mâles défendent le territoire.","w":"https://fr.wikipedia.org/wiki/Lion"},{"n":"Éléphant d'Afrique","kind":"real","score":4,"e":"🐘","u":"EN","d":"Plus grand animal terrestre actuel.","m":"Jusqu'à 6 tonnes ; sa trompe contient environ 40 000 muscles et il communique par infrasons.","w":"https://fr.wikipedia.org/wiki/Éléphant_d%27Afrique"},{"n":"Girafe","kind":"real","score":4,"e":"🦒","u":"VU","d":"Ruminant africain au cou très long.","m":"Malgré son cou, elle n'a que 7 vertèbres cervicales, comme l'homme. Elle dort moins de 2 heures par jour.","w":"https://fr.wikipedia.org/wiki/Girafe"},{"n":"Dauphin","kind":"real","score":4,"e":"🐬","u":"LC","d":"Mammifère marin très intelligent.","m":"Il dort d'un seul hémisphère du cerveau à la fois et possède un « sifflet signature » qui joue le rôle d'un nom.","w":"https://fr.wikipedia.org/wiki/Dauphin"},{"n":"Aigle","kind":"real","score":4,"e":"🦅","u":"LC","d":"Rapace à la vue perçante.","m":"Il voit environ 8 fois mieux que l'humain et repère un lièvre à plus de 3 km.","w":"https://fr.wikipedia.org/wiki/Aigle_(oiseau)"},{"n":"Hibou","kind":"real","score":4,"e":"🦉","u":"LC","d":"Rapace nocturne au vol silencieux.","m":"Ses plumes à bordure dentelée rendent son vol quasi inaudible. Ses yeux sont fixes d'où sa rotation à 270°.","w":"https://fr.wikipedia.org/wiki/Hibou"},{"n":"Requin blanc","kind":"real","score":4,"e":"🦈","u":"VU","d":"Grand prédateur présent dans tous les océans.","m":"Il détecte une goutte de sang dans 100 litres d'eau. Contrairement à la légende, il ne confond que rarement l'homme avec une proie.","w":"https://fr.wikipedia.org/wiki/Grand_requin_blanc"},{"n":"Kangourou","kind":"real","score":4,"e":"🦘","u":"LC","d":"Marsupial australien qui se déplace en bonds.","m":"Il ne recule presque jamais, atteint 60 km/h, et le petit achève sa croissance dans la poche de sa mère.","w":"https://fr.wikipedia.org/wiki/Kangourou"},{"n":"Corbeau","kind":"real","score":4,"e":"🐦‍⬛","u":"LC","d":"Corvidé réputé pour sa grande intelligence.","m":"Il utilise des outils, reconnaît les visages humaines et sait compter.","w":"https://fr.wikipedia.org/wiki/Corbeau_freux"},{"n":"Chat","kind":"real","score":4,"e":"🐈","u":"DOM","d":"L'un des animaux domestiques les plus répandus au monde.","m":"Domestiqué il y a environ 10 000 ans à partir du chat sauvage d'Afrique. Il passe près de 70% de sa vie à dormir.","w":"https://fr.wikipedia.org/wiki/Chat"},{"n":"Chien","kind":"real","score":4,"e":"🐕","u":"DOM","d":"Animal domestique, descendant du loup gris.","m":"L'espèce la plus variée du monde : de 1 kg (chihuahua) à 90 kg (mastiff). Il lit nos expressions faciales mieux que tout autre animal.","w":"https://fr.wikipedia.org/wiki/Chien"},{"n":"Cheval","kind":"real","score":4,"e":"🐎","u":"DOM","d":"Grand mammifère domestiqué pour la monte et le trait.","m":"Il peut dormir debout grâce à un système d'ancrage des jambes. Sa vision couvre presque 360°.","w":"https://fr.wikipedia.org/wiki/Cheval"},{"n":"Poule","kind":"real","score":4,"e":"🐔","u":"DOM","d":"Oiseau domestique élevé pour ses œufs.","m":"Hiérarchie sociale stricte ; elle reconnaît plus de 100 visages humains.","w":"https://fr.wikipedia.org/wiki/Poule"},{"n":"Lapin","kind":"real","score":4,"e":"🐇","u":"DOM","d":"Petit mammifère aux longues oreilles.","m":"Ses dents poussent toute sa vie et il peut voir derrière lui sans tourner la tête.","w":"https://fr.wikipedia.org/wiki/Lapin"},{"n":"Cochon","kind":"real","score":4,"e":"🐖","u":"DOM","d":"Mammifère domestiqué très intelligent.","m":"Intelligence d'un enfant de 3 ans : il apprend son prénom, sait utiliser un miroir et résout des puzzles.","w":"https://fr.wikipedia.org/wiki/Cochon"},{"n":"Ours brun","kind":"real","score":4,"e":"🐻","u":"LC","d":"Grand mammifère omnivore présent sur trois continents.","m":"Malgré sa masse, il court à 50 km/h. Son « hibernation » est en fait un sommeil léger.","w":"https://fr.wikipedia.org/wiki/Ours_brun"},{"n":"Zèbre","kind":"real","score":4,"e":"🦓","u":"NT","d":"Équidé africain rayé.","m":"Ses rayures sont uniques comme les empreintes digitales. Il ne peut pas être entièrement apprivoisé.","w":"https://fr.wikipedia.org/wiki/Zèbre"},{"n":"Gorille","kind":"real","score":4,"e":"🦍","u":"CR","d":"Plus grand primate, vivant dans les forêts d'Afrique centrale.","m":"Jusqu'à 200 kg, presque exclusivement végétarien. Environ 98% de son ADN est partagé avec l'homme.","w":"https://fr.wikipedia.org/wiki/Gorille"},{"n":"Tortue","kind":"real","score":4,"e":"🐢","u":"VAR","d":"Reptile à carapace, présent sur tous les continents.","m":"Pas de dents, certaines vivent plus de 150 ans. La carapace est soudée à la colonne vertébrale.","w":"https://fr.wikipedia.org/wiki/Tortue"},{"n":"Serpent","kind":"real","score":4,"e":"🐍","u":"VAR","d":"Reptile apode, présent presque partout sauf en Antarctique.","m":"Il « sent » avec sa langue et avale ses proies entières.","w":"https://fr.wikipedia.org/wiki/Serpent"},{"n":"Grenouille","kind":"real","score":4,"e":"🐸","u":"VAR","d":"Amphibien sauteur à la peau humide.","m":"Elle ne boit jamais : elle absorbe l'eau par sa peau. Ses yeux l'aident à avaler.","w":"https://fr.wikipedia.org/wiki/Grenouille"},{"n":"Papillon","kind":"real","score":4,"e":"🦋","u":"VAR","d":"Insecte à ailes colorées issu d'une métamorphose.","m":"Il goûte avec ses pattes et voit dans l'ultraviolet. Le monarque migre sur 4 000 km.","w":"https://fr.wikipedia.org/wiki/Papillon"},{"n":"Abeille","kind":"real","score":4,"e":"🐝","u":"LC","d":"Insecte butineur, pollinisateur essentiel.","m":"Elle communique par la « danse en huit ». Une ruche peut contenir 50 000 abeilles.","w":"https://fr.wikipedia.org/wiki/Abeille"},{"n":"Petit pingouin","kind":"real","score":4,"e":"🐧","u":"LC","d":"Oiseau marin de l'Atlantique Nord — à ne pas confondre avec le manchot !","m":"Piège classique ! Son cousin le grand pingouin a disparu en 1844. Les oiseaux antarctiques qui ne volent pas sont des manchots.","w":"https://fr.wikipedia.org/wiki/Grand_Pingouin"},{"n":"Raton laveur","kind":"real","score":4,"e":"🦝","u":"LC","d":"Mammifère nord-américain au masque noir.","m":"Il ne « lave » pas sa nourriture : il la palpe dans l'eau, ses pattes étant plus sensibles mouillées.","w":"https://fr.wikipedia.org/wiki/Raton_laveur"},{"n":"Suricate","kind":"real","score":4,"e":"🦦","u":"LC","d":"Petite mangouste d'Afrique australe vivant en colonies.","m":"Sentinelles montent la garde à tour de rôle pendant que les autres fouillent le sol.","w":"https://fr.wikipedia.org/wiki/Suricate"},{"n":"Chameau de Bactriane","kind":"real","score":4,"e":"🐫","u":"CR","d":"Chameau asiatique à deux bosses, adapté aux déserts froids.","m":"Contrairement au dromadaire, il résiste au froid comme au chaud. Une population sauvage survit dans le désert de Gobi.","w":"https://fr.wikipedia.org/wiki/Chameau_de_Bactriane"},{"n":"Mante religieuse","kind":"real","score":4,"e":"🦗","u":"NE","d":"Insecte prédateur aux pattes avant repliées « en prière ».","m":"Seule créature connue capable de voir en 3D avec des yeux à facettes.","w":"https://fr.wikipedia.org/wiki/Mante_religieuse"},{"n":"Poisson-globe","kind":"real","score":4,"e":"🐡","u":"VAR","d":"Poisson qui se gonfle d'eau pour tripler de volume.","m":"Le fugu contient une toxine mortelle mais c'est un mets d'exception au Japon, préparé par des chefs licenciés.","w":"https://fr.wikipedia.org/wiki/Tetraodontidae"},{"n":"Pika américain","kind":"real","score":4,"e":"🐇","u":"LC","d":"Petit lagomorphe des montagnes rocheuses nord-américaines.","m":"Il ne hiberne pas : il constitue des « meules » de foin séché pour passer l'hiver. On l'entend piauler dans les éboulis.","w":"https://fr.wikipedia.org/wiki/Pika_américain"},{"n":"Pangolin","kind":"real","score":4,"e":"🦔","u":"CR","d":"Seul mammifère couvert d'écailles, qui se roule en boule face aux prédateurs.","m":"Sa langue est plus longue que son corps. C'est aussi le mammifère le plus braconné au monde.","w":"https://fr.wikipedia.org/wiki/Manidae"},{"n":"Phasme","kind":"real","score":4,"e":"🍂","u":"NE","d":"Insecte-bâton, champion du mimétisme.","m":"Ressemble à s'y méprendre à une brindille. Certaines espèces se reproduisent sans mâle.","w":"https://fr.wikipedia.org/wiki/Phasme"},{"n":"Morpho bleu","kind":"real","score":4,"e":"🦋","u":"VAR","d":"Papillon bleu éclatant d'Amérique du Sud.","m":"Son bleu n'est pas un pigment mais un phénomène optique. Les billets de banque imitent cette technique anti-contrefaçon.","w":"https://fr.wikipedia.org/wiki/Morpho"},{"n":"Scarabée sacré","kind":"real","score":4,"e":"🪲","u":"LC","d":"Coléoptère égyptien rouleur de boules.","m":"Il pousse des boules parfois 50 fois son poids. Les Égyptiens y voyaient le symbole du soleil : le dieu Khépri.","w":"https://fr.wikipedia.org/wiki/Scarabée_sacré"},{"n":"Ornithorynque","kind":"real","score":4,"e":"🦆","u":"NT","d":"Mammifère australien à bec de canard, venimeux et pondant des œufs.","m":"Le mâle porte des ergots venimeux. Il chasse les yeux fermés grâce à l'électrolocalisation, et la femelle transpire son lait.","w":"https://fr.wikipedia.org/wiki/Ornithorynque"},{"n":"Gazelle","kind":"real","score":4,"e":"🦌","u":"VAR","d":"Antilope gracile et rapide des steppes et déserts d'Afrique et d'Asie.","m":"Son fameux « stotting » — des bonds verticaux apparemment inutiles — est en réalité un signal au prédateur : « me chasser ne vaut pas l'effort ». Elle pointe à 80 km/h.","w":"https://fr.wikipedia.org/wiki/Gazelle"},{"n":"Nautilus pompilius","kind":"real","score":4,"e":"🐚","u":"NT","d":"Mollusque marin à coquille en spirale parfaite, « fossile vivant » du Pacifique.","m":"Quasi inchangé depuis 500 millions d'années. Sa coquiture en spirale logarithmique a fasciné les mathématiciens, et il règle sa flottaison en pompant du gaz et du liquide dans les loges de sa coquille.","w":"https://fr.wikipedia.org/wiki/Nautilus_pompilius"},{"n":"Orque","kind":"real","score":4,"e":"🐋","u":"DD","d":"Grand dauphin noir et blanc, super-prédateur de tous les océans de la planète.","m":"Malgré le surnom de « baleine tueuse », c'est le plus grand dauphin, et aucune attaque mortelle n'est recensée à l'état sauvage. Chaque famille transmet ses techniques de chasse de génération en génération.","w":"https://fr.wikipedia.org/wiki/Orque"},{"n":"Panda roux","kind":"real","score":3,"e":"🦝","u":"EN","d":"Petit mammifère roux de l'Himalaya. Ce n'est pas un « vrai » panda : il forme sa propre famille, les ailuridés.","m":"Ni ours ni raton laveur : la science lui a dédié sa propre famille, les ailuridés. Il vit dans les forêts de bambous du Népal, du Bhoutan et de Chine.","w":"https://fr.wikipedia.org/wiki/Panda_roux"},{"n":"Axolotl","kind":"real","score":3,"e":"🦎","u":"CR","d":"Salamandre mexicaine qui reste « bébé » toute sa vie et régénère ses membres.","m":"Néoténique, il régénère membres, moelle épinière et même des parties du cœur. Presque éteint à l'état sauvage.","w":"https://fr.wikipedia.org/wiki/Axolotl"},{"n":"Babiroussa","kind":"real","score":3,"e":"🐗","u":"VU","d":"Cochon sauvage d'Indonésie aux défenses qui lui traversent le museau.","m":"Ses défenses supérieures percent la peau de la face et se recourbent vers l'arrière. Endémique de Sulawesi.","w":"https://fr.wikipedia.org/wiki/Babiroussa"},{"n":"Nasique","kind":"real","score":3,"e":"🐒","u":"EN","d":"Singe de Bornéo au nez… exceptionnel.","m":"Ce long nez augmenterait l'écho de ses cris. Ses pattes palmées en font un excellent nageur — rare chez les singes.","w":"https://fr.wikipedia.org/wiki/Nasique"},{"n":"Bœuf musqué","kind":"real","score":3,"e":"🐂","u":"LC","d":"Bovidé de la toundra arctique, à la toison double.","m":"Son sous-poil (le « qiviut ») est 8 fois plus chaud que la laine de mouton. Face aux loups, le troupeau forme une muraille de cornes.","w":"https://fr.wikipedia.org/wiki/Ovibos_moschatus"},{"n":"Kakapo","kind":"real","score":3,"e":"🦜","u":"CR","d":"Perroquet nocturne de Nouvelle-Zélande qui ne vole pas.","m":"Le seul perroquet non volant et nocturne au monde. Il n'en reste environ 250 : l'oiseau le plus rare du monde.","w":"https://fr.wikipedia.org/wiki/Kakapo"},{"n":"Cagou","kind":"real","score":3,"e":"🐦","u":"EN","d":"Oiseau de Nouvelle-Calédonie au chant de chien.","m":"Il ne peut presque plus voler et chasse des insectes au sol. Son chant, semblable à un aboiement, est unique.","w":"https://fr.wikipedia.org/wiki/Rhynochetos_jubatus"},{"n":"Calao rhinocéros","kind":"real","score":3,"e":"🦜","u":"NT","d":"Oiseau tropical au bec surmonté d'une « casque ».","m":"Le mâle scelle la femelle dans un nid d'argile pendant la couvée, ne laissant qu'une fente pour la nourrir.","w":"https://fr.wikipedia.org/wiki/Buceros_rhinoceros"},{"n":"Lynx boréal","kind":"real","score":3,"e":"🐈","u":"LC","d":"Félin discret des forêts d'Europe et de Sibérie.","m":"Les touffes de ses oreilles améliorent son ouïe ; il bondit sur plusieurs mètres pour attraper un lièvre dans la neige.","w":"https://fr.wikipedia.org/wiki/Lynx_boréal"},{"n":"Quokka","kind":"real","score":3,"e":"🦘","u":"VU","d":"Le « marsupial le plus heureux du monde », d'Australie.","m":"Sa bouche semble sourire en permanence — l'animal préféré des selfies. Il ne boit presque jamais.","w":"https://fr.wikipedia.org/wiki/Setonix_brachyurus"},{"n":"Diable de Tasmanie","kind":"real","score":3,"e":"🦡","u":"EN","d":"Marsupial carnivore australien au tempérament explosif.","m":"Sa morsure est la plus puissante de tout mammifère proportionnellement à sa taille. Menacé par un cancer facial contagieux.","w":"https://fr.wikipedia.org/wiki/Sarcophilus_harrisii"},{"n":"Canard mandarin","kind":"real","score":3,"e":"🦆","u":"LC","d":"Canard d'Asie de l'Est au plumage spectaculaire.","m":"Le mâle arbore des « voiles » orange sur les flancs. Contrairement à la plupart des canards, il niche dans les arbres.","w":"https://fr.wikipedia.org/wiki/Aix_galericulata"},{"n":"Tapir malais","kind":"real","score":3,"e":"🦏","u":"EN","d":"Mammifère d'Asie du Sud-Est à la selle blanche.","m":"Ressemble à un croisement cochon-éléphant, mais c'est un cousin des chevaux et des rhinocéros. Excellent nageur.","w":"https://fr.wikipedia.org/wiki/Tapirus_indicus"},{"n":"Bongo","kind":"real","score":3,"e":"🦌","u":"NT","d":"Grande antilope forestière d'Afrique, aux rayures et cornes spiralées.","m":"Si discret qu'on ignore encore son effectif exact. Sa robe rayée le dissimule dans les forêts de bambous.","w":"https://fr.wikipedia.org/wiki/Tragelaphus_eurycerus"},{"n":"Ratel","kind":"real","score":3,"e":"🦡","u":"LC","d":"Mustélidé africain réputé le plus courageux du monde animal.","m":"Sa peau lâche lui permet de se retourner dans la gueule d'un prédateur. Le Guinness des records l'a nommé « animal le plus téméraire du monde ».","w":"https://fr.wikipedia.org/wiki/Ratel"},{"n":"Tardigrade","kind":"real","score":3,"e":"🦠","u":"NE","d":"Micro-animal surnommé « ours d'eau », capable de survivre à l'espace.","m":"En cryptobiose, il survit à −272 °C, à +150 °C, au vide spatial et à des radiations 1 000 fois la dose létale humaine.","w":"https://fr.wikipedia.org/wiki/Tardigrada"},{"n":"Pleurodèle de Waltl","kind":"real","score":3,"e":"🦎","u":"LC","d":"Triton méditerranéen au ventre orange tacheté de points noirs.","m":"Sa défense est unique : ses côtes pointues peuvent percer ses propres flancs et blesser la gueule du prédateur qui l'avale. On l'appelle aussi « salamandre aux côtes aiguës ».","w":"https://fr.wikipedia.org/wiki/Pleurod%C3%A8le_de_Waltl"},{"n":"Macroscélide de Peters","kind":"real","score":3,"e":"🐘","u":"LC","d":"Mini-mammifère africain au long nez mobile, à l'allure de musaraigne géante.","m":"Malgré son aspect de rongeur, son plus proche parent vivant est… l'éléphant ! Il entretient des sentiers-tunnels dans la forêt et y sprinte, poils hérissés, à la recherche d'insectes.","w":"https://fr.wikipedia.org/wiki/Rhynchocyon_petersi"},{"n":"Okapi","kind":"real","score":2,"e":"🦓","u":"EN","d":"Ressemble au croisement d'une girafe et d'un zèbre. Pourtant bien réel, et cousin de la girafe !","m":"« Découvert » par la science seulement en 1901. Ses rayures camouflent les petits, et sa langue bleue de 30 cm lui permet de se toiletter les oreilles.","w":"https://fr.wikipedia.org/wiki/Okapi"},{"n":"Narval","kind":"real","score":2,"e":"🐋","u":"LC","d":"Cétacé arctique surnommé « la licorne de mer » : le mâle porte une longue défense en spirale.","m":"Sa « corne » est une incisive de 3 m, un organe sensoriel géant contenant des millions de nerfs. Les « cornes de licorne » vendues au Moyen Âge en étaient !","w":"https://fr.wikipedia.org/wiki/Narval"},{"n":"Bison d'Europe","kind":"real","score":2,"e":"🦬","u":"VU","d":"Plus grand mammifère terrestre d'Europe, sauvé de l'extinction par la réintroduction.","m":"Éteint à l'état sauvage en 1927, ressuscité à partir d'individus en zoo. Réintroduit en Pologne, en France et ailleurs.","w":"https://fr.wikipedia.org/wiki/Bison_d%27Europe"},{"n":"Saola","kind":"real","score":2,"e":"🐂","u":"CR","d":"Bovidé légendaire du Vietnam et du Laos, surnommé « licorne d'Asie ». Découvert seulement en 1992 !","m":"Dernier grand mammifère découvert au monde. Jamais observé vivant par des scientifiques hors de pièges photographiques ; aucun en captivité.","w":"https://fr.wikipedia.org/wiki/Saola"},{"n":"Loris lent","kind":"real","score":2,"e":"🐒","u":"EN","d":"Primate au regard fixe, qui bouge… très lentement.","m":"Le seul primate venimeux au monde : il lèche une glande de son cou pour rendre sa salive toxique.","w":"https://fr.wikipedia.org/wiki/Loris_lent"},{"n":"Binturong","kind":"real","score":2,"e":"🦦","u":"VU","d":"Carnivore surnommé « chat-ours », qui sent… le pop-corn.","m":"Sa sécrétion contient la même molécule que le pop-corn chaud ! Sa queue préhensile lui sert de cinquième patte.","w":"https://fr.wikipedia.org/wiki/Arctictis_binturong"},{"n":"Numbat","kind":"real","score":2,"e":"🦘","u":"EN","d":"Petit marsupial australien rayé, mangeur de termites.","m":"Diurne (rare chez les marsupiaux), il engloutit jusqu'à 20 000 termites par jour et détient le record de dents chez un mammifère terrestre.","w":"https://fr.wikipedia.org/wiki/Myrmecobius_fasciatus"},{"n":"Hoatzin huppé","kind":"real","score":2,"e":"🐦","u":"LC","d":"Oiseau d'Amazonie dont les poussins ont des griffes sur les ailes.","m":"Les jeunes grimpent aux arbres avec deux griffes par aile, comme les premiers oiseaux fossiles ! Adulte, il digère les feuilles par fermentation, comme une vache… et sent le fumier.","w":"https://fr.wikipedia.org/wiki/Hoazin_huppé"},{"n":"Gavial du Gange","kind":"real","score":2,"e":"🐊","u":"CR","d":"Crocodilien au museau ultra-fin, mangeur de poissons.","m":"Ses ~110 dents n'attrapent que du poisson. Les mâles portent un renflement nasal qui fait résonner un bourdonnement nuptial.","w":"https://fr.wikipedia.org/wiki/Gavial_du_Gange"},{"n":"Oryx d'Arabie","kind":"real","score":2,"e":"🦌","u":"EW","d":"Antilope blanche du désert arabique, éteinte à l'état sauvage puis réintroduite.","m":"Sauvée de l'extinction par un élevage conservateur mondial, elle a été réintroduite en Oman, en Arabie saoudite et aux Émirats.","w":"https://fr.wikipedia.org/wiki/Oryx_d%27Arabie"},{"n":"Wētā géant","kind":"real","score":2,"e":"🦗","u":"VU","d":"Insecte géant de Nouvelle-Zélande, plus lourd qu'un moineau.","m":"Certains dépassent 70 g — parmi les insectes les plus lourds du monde. Ils survivent au gel mais sont menacés par les rats introduits.","w":"https://fr.wikipedia.org/wiki/Deinacrida"},{"n":"Dragon de Komodo","kind":"real","score":2,"e":"🦎","u":"EN","d":"Le plus gros lézard du monde, en Indonésie. OUI, un vrai animal s'appelle « dragon » !","m":"Jusqu'à 3 m ; chasse des cerfs ; son venin empêche la coagulation du sang de ses proies.","w":"https://fr.wikipedia.org/wiki/Dragon_de_Komodo"},{"n":"Salamandre tachetée","kind":"real","score":2,"e":"🦎","u":"LC","d":"Amphibien noir et jaune des forêts européennes.","m":"La légende disait qu'elle vivait dans le feu. En vrai, elle dort dans le bois mort et sécrète une toxine puissante.","w":"https://fr.wikipedia.org/wiki/Salamandre_tachetée"},{"n":"Mante orchidée","kind":"real","score":2,"e":"🌸","u":"NE","d":"Mante rose et blanche qui imite une fleur.","m":"Elle chasse posée sur des fleurs qu'elle imite — parfois plus efficacement que la fleur elle-même.","w":"https://fr.wikipedia.org/wiki/Hymenopus_coronatus"},{"n":"Dynaste Hercule","kind":"real","score":2,"e":"🪲","u":"DD","d":"L'un des plus grands coléoptères du monde.","m":"Jusqu'à 18 cm avec sa corne ; jusqu'à 2 ans en larve à ronger le bois pourri.","w":"https://fr.wikipedia.org/wiki/Dynastes_hercules"},{"n":"Lucane cerf-volant","kind":"real","score":2,"e":"🪲","u":"NT","d":"Le plus grand coléoptère d'Europe, aux mandibules en bois de cerf.","m":"Son nom vient de ses mandibules ramifiées, utilisées dans les combats de mâles. Protégé dans plusieurs pays.","w":"https://fr.wikipedia.org/wiki/Lucane_cerf-volant"},{"n":"Crabe araignée du Japon","kind":"real","score":2,"e":"🦀","u":"NE","d":"Le plus grand arthropode du monde.","m":"Ses pattes peuvent s'étendre sur 3,70 m ; il peut vivre un siècle. Pacifique malgré son allure.","w":"https://fr.wikipedia.org/wiki/Crabe_araignée_du_Japon"},{"n":"Kiwi","kind":"real","score":2,"e":"🥝","u":"VU","d":"Oiseau nocturne de Nouvelle-Zélande, emblème national (l'oiseau, pas le fruit !).","m":"Narilles au bout du bec (unique chez les oiseaux) ; pond l'œuf le plus gros proportionnellement à sa taille du règne animal.","w":"https://fr.wikipedia.org/wiki/Apteryx"},{"n":"Manul","kind":"real","score":2,"e":"😻","u":"NT","d":"Le chat sauvage le plus expressif du monde, des steppes d'Asie centrale.","m":"Surnommé « le chat le plus grincheux d'Internet » pour sa face ronde et aplatie. Il ne peut presque pas courir : pattes trop courtes.","w":"https://fr.wikipedia.org/wiki/Manul"},{"n":"Carcajou","kind":"real","score":2,"e":"🦡","u":"VU","d":"Le glouton nord-américain, appelé « wolverine » en anglais.","m":"Malgré ses 15 kg, il repousse des ours et des loups. Proportionnellement à sa taille, le mammifère le plus féroce du monde.","w":"https://fr.wikipedia.org/wiki/Glouton_(animal)"},{"n":"Serval","kind":"real","score":2,"e":"🐆","u":"LC","d":"Félin africain aux pattes interminables.","m":"Saute 3 m de haut pour attraper des oiseaux en plein vol. Ses grandes oreilles entendent les rongeurs sous terre.","w":"https://fr.wikipedia.org/wiki/Serval"},{"n":"Rat-taupe nu","kind":"real","score":2,"e":"🐹","u":"LC","d":"Rongeur africain chauve, quasi « immortel » sur le plan cellulaire.","m":"Il ne vieillit presque pas, résiste aux cancers et survit 18 minutes sans oxygène. Sa colonie fonctionne comme une ruche, avec une reine.","w":"https://fr.wikipedia.org/wiki/Rat-taupe_nu"},{"n":"Douroucouli","kind":"real","score":2,"e":"🐒","u":"LC","d":"Le seul singe strictement nocturne.","m":"Ses yeux immenses chassent la nuit en Amérique du Sud. Contrairement à presque tous les primates, il vit en couple monogame.","w":"https://fr.wikipedia.org/wiki/Douroucouli"},{"n":"Méduse immortelle","kind":"real","score":2,"e":"🪼","u":"NE","d":"Petite méduse qui rajeunit après s'être reproduite — théoriquement indéfiniment.","m":"Turritopsis dohrnii inverse son cycle de vie et revient au stade polype : « biologiquement immortelle ». Objet d'études sur le vieillissement.","w":"https://fr.wikipedia.org/wiki/Turritopsis_dohrnii"},{"n":"Lézard à collerette","kind":"real","score":2,"e":"🦎","u":"LC","d":"Lézard australien à grande collerette, qui court à toute vitesse sur ses deux pattes arrière.","m":"Il déploie sa collerette osseuse pour impressionner ses rivaux et court bipède à plus de 20 km/h. C'est l'un des reptiles les plus emblématiques d'Australie, longtemps figé sur les billets et timbres du pays.","w":"https://fr.wikipedia.org/wiki/L%C3%A9zard_%C3%A0_collerette"},{"n":"Rat-trompette","kind":"real","score":2,"e":"🐹","u":"EN","d":"Petit mammifère aquatique des Pyrénées au museau en trompette, mi-taupe mi-ratelle.","m":"Le desman des Pyrénées chasse les invertébrés dans les torrents : trompe mobile et très sensible, pattes palmées, fourrure imperméable. Presque impossible à observer, il dégage une odeur de musc et reste l'un des mammifères les plus mystérieux d'Europe.","w":"https://fr.wikipedia.org/wiki/Desman_des_Pyr%C3%A9n%C3%A9es"},{"n":"Pseudorque","kind":"real","score":2,"e":"🐬","u":"DD","d":"Grand dauphin tropical presque noir, surnommé « fausse orque ».","m":"Deuxième plus grand dauphin après l'orque, il est réputé pour s'échouer en groupe : certains échouages massifs comptent des centaines d'individus. Il n'hésite pas à voler le poisson des palangres de pêche.","w":"https://fr.wikipedia.org/wiki/Pseudorca_crassidens"},{"n":"Takin","kind":"real","score":1,"e":"🐏","u":"VU","d":"Bovidé massif de l'Himalaya, entre le bison et la chèvre.","m":"Animal national du Bhoutan. Il se déplace en troupeaux sur des falaises vertigineuses.","w":"https://fr.wikipedia.org/wiki/Takin"},{"n":"Tuatara","kind":"real","score":1,"e":"🦎","u":"LC","d":"Reptile « fossile vivant » de Nouvelle-Zélande, seul survivant de son groupe depuis 200 millions d'années.","m":"Il possède un « troisième œil » au sommet du crâne. Sa vie est ultra-lente : il peut dépasser 100 ans.","w":"https://fr.wikipedia.org/wiki/Sphénodon"},{"n":"Potoo","kind":"real","score":1,"e":"🐦","u":"LC","d":"Oiseau-fantôme d'Amérique du Sud, maître du camouflage.","m":"Il imite une brindille cassée pour dormir le jour. Ses chants nocturnes sont parmi les plus étranges du règne animal.","w":"https://fr.wikipedia.org/wiki/Nyctibiidae"},{"n":"Dauphin de l'Amazone","kind":"real","score":1,"e":"🐋","u":"EN","d":"Dauphin d'eau douce rose de l'Amazonie.","m":"Sa couleur rose vient des cicatrices et de l'âge. Sa nuque flexible lui permet de tourner la tête. La légende amazonienne en fait un métamorphe.","w":"https://fr.wikipedia.org/wiki/Dauphin_rose"},{"n":"Chien de prairie","kind":"real","score":1,"e":"🐿️","u":"LC","d":"Rongeur nord-américain vivant en « villes » souterraines.","m":"Son langage est le plus riche des animaux non humains : ses cris d'alerte encodent la taille, la couleur et la forme du prédateur.","w":"https://fr.wikipedia.org/wiki/Chien_de_prairie"},{"n":"Tarsier","kind":"real","score":1,"e":"🐒","u":"VU","d":"Minuscule primate d'Asie du Sud-Est aux yeux immenses.","m":"Ses yeux pèsent autant que son cerveau ! Il pivote la tête à 180° et saute jusqu'à 40 fois la longueur de son corps.","w":"https://fr.wikipedia.org/wiki/Tarsier"},{"n":"Psychrolute","kind":"real","score":1,"e":"🐟","u":"DD","d":"Poisson des grands fonds élu « plus laid du monde » sur une photo célèbre.","m":"Sa chair gélatineuse, moins dense que l'eau, lui permet de flotter sans nageoire. Sur terre, il s'affaisse… d'où sa réputation de laideur.","w":"https://fr.wikipedia.org/wiki/Psychrolutes_marcidus"},{"n":"Gerenuk","kind":"real","score":1,"e":"🦌","u":"LC","d":"Antilope africaine qui se dresse sur ses pattes arrière pour brouter.","m":"Surnommé « la girafe-gazelle », il atteint les feuilles inaccessibles aux autres antilopes — et ne boit presque jamais.","w":"https://fr.wikipedia.org/wiki/Litocranius_walleri"},{"n":"Aye-aye","kind":"real","score":1,"e":"🐵","u":"EN","d":"Lémurien de Madagascar au doigt médian démesuré.","m":"Il percute les arbres avec son long doigt pour localiser les larves par échos — comme un pic-vert, mais mammifère et nocturne.","w":"https://fr.wikipedia.org/wiki/Aye-aye"},{"n":"Calmar vampire","kind":"real","score":1,"e":"🦑","u":"LC","d":"Malgré son nom terrifiant, il ne boit pas de sang.","m":"« Vampyroteuthis infernalis » (« calmar vampire des enfers » !) se recouvre de sa cape quand il a peur et mange des débris marins.","w":"https://fr.wikipedia.org/wiki/Vampyroteuthis_infernalis"},{"n":"Phylle","kind":"real","score":1,"e":"🍃","u":"NE","d":"L'insecte-feuille, cousin du phasme.","m":"Imite une feuille verte complète, nervures comprises. On peut le regarder dix minutes avant de comprendre que c'est un animal.","w":"https://fr.wikipedia.org/wiki/Phylliidae"},{"n":"Baudroie","kind":"real","score":1,"e":"🎣","u":"NE","d":"Poisson des abysses portant un leurre lumineux.","m":"Sa femelle pêche avec un organe luminescent. Le mâle, minuscule, se fusionne à la femelle pour le reste de sa vie.","w":"https://fr.wikipedia.org/wiki/Ceratiidae"},{"n":"Poisson mandarin","kind":"real","score":1,"e":"🐠","u":"LC","d":"Petit poisson aux couleurs psychédéliques du Pacifique.","m":"Son mucus toxique le rend immangeable. Il « marche » sur ses nageoires comme sur des pattes.","w":"https://fr.wikipedia.org/wiki/Synchiropus_splendidus"},{"n":"Fossa","kind":"real","score":1,"e":"🐆","u":"VU","d":"Le grand prédateur de Madagascar.","m":"Ressemble à un croisement de chat, de guépard et de mangouste. Il chasse les lémuriens dans les arbres, tête la première.","w":"https://fr.wikipedia.org/wiki/Cryptoprocta_ferox"},{"n":"Indri","kind":"real","score":1,"e":"🐵","u":"CR","d":"Le plus grand lémurien vivant, au chant envoûtant.","m":"Il chante en famille au lever du jour — un chant qui porte à 2 km. Ne survit pas en captivité.","w":"https://fr.wikipedia.org/wiki/Indri_indri"},{"n":"Markhor","kind":"real","score":1,"e":"🐐","u":"NT","d":"Chèvre sauvage du Pakistan aux cornes en tire-bouchon.","m":"Animal national du Pakistan ; ses cornes spiralées dépassent 1,5 m chez le mâle.","w":"https://fr.wikipedia.org/wiki/Markhor"},{"n":"Sifaka de Verreaux","kind":"real","score":1,"e":"🐵","u":"CR","d":"Lémurien de Madagascar qui « danse » en sautant latéralement sur le sol.","m":"Son fameux « ballet » latéral, bras levés, est une adaptation à la vie arboricole sur un sol dangereux.","w":"https://fr.wikipedia.org/wiki/Propithèque_de_Verreaux"},{"n":"Chevrotain malais","kind":"real","score":1,"e":"🦌","u":"LC","d":"Le plus petit ongulé du monde — 2 kg, avec des crocs.","m":"Ce « cerf-souris » est un cousin antique des cerfs, aux canines saillantes. Héros rusé des contes d'Asie du Sud-Est.","w":"https://fr.wikipedia.org/wiki/Chevrotain_malais"},{"n":"Colugo","kind":"real","score":1,"e":"🐿️","u":"LC","d":"Mammifère planeur d'Asie du Sud-Est, surnommé « lémur volant » — qui n'est ni un lémurien, ni un singe.","m":"Ses membranes lui permettent de planer sur 100 m. Son plus proche parent vivant… c'est nous : c'est le parent des primates le plus proche.","w":"https://fr.wikipedia.org/wiki/Galeopterus_variegatus"},{"n":"Cœlacanthe africain","kind":"real","score":1,"e":"🐟","u":"CR","d":"Poisson « fossile vivant » considéré comme éteint depuis 65 millions d'années… jusqu'à sa pêche vivante en 1938 !","m":"Ses nageoires charnues évoquent des pattes embryonnaires : il « marche » au fond de l'eau. La lignée était censée avoir disparu avec les dinosaures, et il est aujourd'hui protégé dans l'océan Indien.","w":"https://fr.wikipedia.org/wiki/Latimeria_chalumnae"},{"n":"Requin-lézard","kind":"real","score":1,"e":"🦈","u":"LC","d":"Requin ancestral aux allures de serpent, resté quasi inchangé depuis 80 millions d'années.","m":"Le requin collerette (Chlamydoselachus anguineus) a un corps d'anguille et une gueule démesurée armée de près de 300 dents en crochets. On ne l'observe presque jamais vivant : il vit entre 500 et 1 500 m de profondeur.","w":"https://fr.wikipedia.org/wiki/Requin-l%C3%A9zard"},{"n":"Saïga","kind":"real","score":0,"e":"🐑","u":"CR","d":"Antilope des steppes d'Asie centrale au nez tubulaire et tombant.","m":"Son nez filtre la poussière et réchauffe l'air glacial. En 2015, une épidémie a tué 60% de la population mondiale en quelques semaines.","w":"https://fr.wikipedia.org/wiki/Saïga"},{"n":"Condylure étoilé","kind":"real","score":0,"e":"⭐","u":"LC","d":"Taupe nord-américaine au nez en forme d'étoile rose à 22 appendices.","m":"Son nez en étoile est l'organe tactile le plus sensible du règne animal : il repère une proie en 120 millisecondes.","w":"https://fr.wikipedia.org/wiki/Condylure_étoilé"},{"n":"Crabe-yéti","kind":"real","score":0,"e":"🦀","u":"NE","d":"Crustacé des sources hydrothermales couvert de soies soyeuses.","m":"Découvert en 2005, Kiwa hirsuta vit près des cheminées sous-marines. Ses « poils » abritent des bactéries qu'il cultive. Il est aveugle.","w":"https://fr.wikipedia.org/wiki/Kiwa_hirsuta"},{"n":"Basilic vert","kind":"real","score":0,"e":"🦎","u":"LC","d":"Lézard qui court sur l'eau. Un vrai basilic existe en biologie !","m":"Surnommé « lézard Jésus-Christ » : il court sur l'eau sur ses pattes arrière. Ne pas confondre avec le basilic mythologique.","w":"https://fr.wikipedia.org/wiki/Basilic_(reptile)"},{"n":"Nudibranche","kind":"real","score":0,"e":"🐌","u":"NE","d":"Limace de mer aux couleurs impossibles.","m":"Ce mollusque sans coquille vole les cellules urticantes des anémones et les réutilise pour se défendre.","w":"https://fr.wikipedia.org/wiki/Nudibranchia"},{"n":"Quetzal resplendissant","kind":"real","score":0,"e":"🐦","u":"NT","d":"Oiseau sacré des Mayas et des Aztèques.","m":"Plumage vert émeraude, queue d'un mètre. Il ne survit pas en captivité.","w":"https://fr.wikipedia.org/wiki/Quetzal_resplendissant"},{"n":"Gastéropode écailleux","kind":"real","score":0,"e":"🐌","u":"EN","d":"Escargot des sources hydrothermales, portant une armure d'écailles de fer.","m":"Le seul animal connu dont le squelette externe contient du fer ! Découvert en 2001 à 2 400 m de profondeur : la première espèce des grandes profondeurs classée En danger.","w":"https://en.wikipedia.org/wiki/Scaly-foot_gastropod"},{"n":"Chioglosse portugais","kind":"real","score":0,"e":"🐸","u":"VU","d":"Salamandre ibérique au dos rayé noir et jaune vif, comme un petit serpent.","m":"Endémique du nord du Portugal et de Galice, elle vit près des torrents de montagne. En cas de danger, elle détache sa queue, qui continue de bouger toute seule pour distraire le prédateur.","w":"https://fr.wikipedia.org/wiki/Chioglosse_portugais"},{"n":"Protée anguillard","kind":"real","score":0,"e":"🦎","u":"VU","d":"Salamandre cavernicole blanche et aveugle des grottes des Balkans, surnommée « poisson humain ».","m":"Vivant à l'obscurité totale, il a perdu pigment et yeux… mais peut jeûner des années et vivre plus d'un siècle. Des individus captifs n'ont pas mangé pendant 7 ans sans dommage.","w":"https://fr.wikipedia.org/wiki/Prot%C3%A9e_anguillard"},{"n":"Grand pingouin","kind":"gone","score":4,"e":"🐧","x":"en 1844","d":"Oiseau du Grand Nord ressemblant à un manchot — c'est lui qui a donné son nom aux manchots !","m":"Les marins le surnommaient « pingouin » (du breton « penn gwyn », tête blanche). Massacré pour ses plumes ; le dernier couple a été tué en Islande en 1844.","w":"https://fr.wikipedia.org/wiki/Grand_Pingouin"},{"n":"Xénique de Stephens","kind":"gone","score":4,"e":"🐦","x":"en 1964","d":"Minuscule oiseau de Nouvelle-Zélande, surnommé « le premier oiseau du monde ».","m":"Surnommé « the first bird » par les Maoris, il a survécu des millénaires sur son île sans prédateurs. Découvert par la science en 1894… les chats et rats introduits l'ont anéanti en 70 ans. Le dernier a été vu en 1964.","w":"https://fr.wikipedia.org/wiki/X%C3%A9nique_de_Stephens"},{"n":"Dahu","kind":"fake","score":4,"e":"🐐","d":"Chamois légendaire des Alpes, aux pattes plus courtes d'un côté pour vivre sur les pentes !","m":"Le célèbre imposteur du folklore alpin : pour le chasser, il faut deux chasseurs, un de chaque côté de la crête… Les « battues de dahu » ont piégé des générations de citadins.","w":"https://fr.wikipedia.org/wiki/Dahu"},{"n":"Dodo","kind":"gone","score":3,"e":"🦤","x":"en 1681","d":"Oiseau incapable de voler, symbole des extinctions causées par l'homme.","m":"Cousin du pigeon, exterminé en moins d'un siècle par la chasse, les rats et les cochons arrivés avec les marins.","w":"https://fr.wikipedia.org/wiki/Dodo"},{"n":"Moas géant","kind":"gone","score":3,"e":"🦴","x":"vers 1500","d":"Oiseau géant de Nouvelle-Zélande, jusqu'à 3,6 m de haut.","m":"Les moas n'avaient plus aucune aile du tout. Chassés par les Maoris en un siècle ; leur disparition a aussi affamé l'aigle géant de Haast qui les chassait.","w":"https://fr.wikipedia.org/wiki/Moa"},{"n":"Loup de Tasmanie","kind":"gone","score":3,"e":"🐺","x":"en 1936","d":"Marsupial rayé à la gueule qui s'ouvre à 120°.","m":"Surnommé « tigre de Tasmanie », il ouvrait la gueule plus largement que tout autre mammifère. Le dernier est mort dans un zoo, quelques jours après l'obtention de sa protection.","w":"https://fr.wikipedia.org/wiki/Thylacine"},{"n":"Rhytine de Steller","kind":"gone","score":3,"e":"🐋","x":"en 1768","d":"Mammifère marin géant et herbivore, disparu en 27 ans à peine après sa découverte.","m":"Décrite en 1741 : jusqu'à 10 m et 10 tonnes, si douce que les marins la surnommaient « la vache de mer ».","w":"https://fr.wikipedia.org/wiki/Rhytine_de_Steller"},{"n":"Lapin rat","kind":"gone","score":3,"e":"🐇","x":"vers 1800","d":"Petit lagomorphe de Sardaigne et de Corse, entre le lapin et le pika.","m":"Ses ossements remplissent les grottes préhistoriques de Méditerranée : il a nourri les hommes de Corse pendant des millénaires. À peine décrit par les naturalistes, il a disparu vers 1800, victime des maladies et de la chasse.","w":"https://fr.wikipedia.org/wiki/Prolagus_sardus"},{"n":"Truite poilue","kind":"fake","score":3,"e":"🐟","d":"Poisson à fourrure des farces de pêcheurs.","m":"Légende née d'un canular : des eaux si froides que le poisson pousse des poils ! On en vendait des exemplaires naturalisés… truqués.","w":"https://en.wikipedia.org/wiki/Fur-bearing_trout"},{"n":"Pieuvre d'eau douce du Danube","kind":"fake","score":3,"e":"🐙","d":"Plausible… mais impossible : aucune pieuvre ne vit en eau douce.","m":"Toutes les pieuvres vivent en eau salée — aucun céphalopode ne supporte l'eau douce. Le Danube abrite de vraies curiosités, mais pas de pieuvre.","w":""},{"n":"Tigre à dents de sabre","kind":"gone","score":2,"e":"🐅","x":"il y a environ 10 000 ans","d":"Félin aux canines de 20 cm — qui n'était pas un tigre.","m":"Ce n'est même pas un proche parent des tigres ! Ses crocs écrasaient les mégaherbivores. Des centaines de squelettes dans les pièges de goudron de La Brea (Los Angeles).","w":"https://fr.wikipedia.org/wiki/Smilodon"},{"n":"Lion de mer du Japon","kind":"gone","score":2,"e":"🦭","x":"dans les années 1950","d":"Grand otarié du Japon et de Corée, chassé jusqu'à l'extinction.","m":"Présent dans l'art japonais depuis des siècles, il a disparu au XXe siècle, victime de la chasse pour sa peau et de la surpêche. Quelques individus captifs existaient encore vers 1950 ; aucun n'a jamais été revu depuis.","w":"https://fr.wikipedia.org/wiki/Zalophus_japonicus"},{"n":"Gecko de Delcourt","kind":"gone","score":2,"e":"🦎","x":"vers 1870","d":"Le plus grand gecko jamais connu : environ 60 cm, en Nouvelle-Zélande.","m":"Décrit seulement en 1986 à partir de spécimens naturalisés oubliés dans un musée… alors qu'il avait déjà disparu depuis un siècle. On ignore encore exactement pourquoi ce gégent des forêts néo-zélandaises s'est éteint.","w":"https://fr.wikipedia.org/wiki/Hoplodactylus_delcourti"},{"n":"Lion des cavernes eurasiatique","kind":"gone","score":2,"e":"🦁","x":"il y a environ 10 000 ans","d":"Grand félin de l'Europe glaciaire — un lion sans crinière, peint par nos ancêtres.","m":"C'est l'un des animaux les plus représentés de l'art pariétal : Lascaux et Chauvet le montrent sans crinière, contrairement aux lions actuels. Il a disparu avec les grands troupeaux de l'ère glaciaire.","w":"https://fr.wikipedia.org/wiki/Lion_des_cavernes_eurasiatique"},{"n":"Triton de Wolterstorff","kind":"gone","score":2,"e":"🦎","x":"vers 2000","d":"Salamandre aquatique du Yunnan (Chine), au ventre orange vif.","m":"Endémique de quelques étangs autour de Kunming, elle n'a pas survécu à l'urbanisation et à la pollution. Les campagnes de recherche intensives n'en ont plus trouvé un seul depuis des décennies.","w":"https://fr.wikipedia.org/wiki/Cynops_wolterstorffi"},{"n":"Puerto Rican nesophontes","kind":"gone","score":2,"e":"🐹","x":"au début du XXe siècle","d":"Petit mammifère nocturne de Porto Rico, à la longue trompe mobile.","m":"Les nesophontes peuplaient les Grandes Antilles depuis des millions d'années ; les rats arrivés avec les navires européens les ont fait disparaître en quelques siècles. On ne les connaît que par leurs ossements.","w":"https://fr.wikipedia.org/wiki/Nesophontes_edithae"},{"n":"Jackalope","kind":"fake","score":2,"e":"🐇","d":"Lapin à bois de cerf, né des blagues de chasseurs de l'Ouest américain.","m":"Canular folklorique des années 1930 : des taxidermistes montaient des bois sur des lapins.","w":"https://fr.wikipedia.org/wiki/Jackalope"},{"n":"Chupacabra","kind":"fake","score":2,"e":"🐺","d":"« Sucurateur de chèvres » du folklore latino-américain, apparu dans les années 1990.","m":"Apparu à Porto Rico en 1995. Les « preuves » se sont toujours révélées être des coyotes chauves atteints de gale.","w":"https://fr.wikipedia.org/wiki/Chupacabra"},{"n":"Bonnacon","kind":"fake","score":2,"e":"🐂","d":"Taureau des bestiaires médiévaux qui projette ses excréments enflammés.","m":"Décrit par Pline l'Ancien : impossible à chasser, il « arrose » ses poursuivants sur 3 hectares.","w":"https://fr.wikipedia.org/wiki/Bonnacon"},{"n":"Mammouth laineux","kind":"gone","score":1,"e":"🦣","x":"il y a environ 4 000 ans","d":"Éléphant velu de la toundra eurasiatique, chassé par l'homme de Néandertal.","m":"Des carcasses entières ont été retrouvées gelées, avec peau et poils. La dernière population a survécu sur l'île de Wrangel — contemporaine des pharaons !","w":"https://fr.wikipedia.org/wiki/Mammouth_laineux"},{"n":"Glyptodon","kind":"gone","score":1,"e":"🦔","x":"il y a environ 10 000 ans","d":"Cousin géant du tatou, de la taille d'une petite voiture.","m":"Jusqu'à 2 tonnes sous une carapace soudée, avec une queue-massue. Sa disparition coïncide avec l'arrivée des premiers humains en Amérique du Sud.","w":"https://fr.wikipedia.org/wiki/Glyptodon"},{"n":"Yéti","kind":"fake","score":1,"e":"🦍","d":"« Homme des neiges » de l'Himalaya.","m":"Les poils analysés appartiennent tous à des ours. Les Sherpas eux-mêmes distinguent plusieurs « yétis », souvent des légendes locales d'ours.","w":"https://fr.wikipedia.org/wiki/Yéti"},{"n":"Kraken","kind":"fake","score":1,"e":"🦑","d":"Calmar géant légendaire capable de couler des navires.","m":"Légende scandinave. Les vrais calmars géants existent (jusqu'à 13 m), mais aucun ne coule un navire.","w":"https://fr.wikipedia.org/wiki/Kraken"},{"n":"Manchot de la Méditerranée","kind":"fake","score":1,"e":"🐧","d":"Espèce inventée : les manchots ne vivent que dans l'hémisphère sud (et aux Galápagos).","m":"Piège : aucun manchot ne vit en Méditerranée. Le grand pingouin, qui vivait dans l'Atlantique Nord, a disparu en 1844 — et c'était un pingouin, pas un manchot !","w":""},{"n":"Mokele-mbembe","kind":"fake","score":1,"e":"🦕","d":"« Celui qui arrête les rivières » : dinosaure des légendes du Congo. Aucune trace jamais trouvée.","m":"Censé ressembler à un sauropode dans les marécages du Congo, il alimente les expéditions cryptozoologiques depuis un siècle. Aucune preuve n'a jamais résisté à l'analyse.","w":"https://fr.wikipedia.org/wiki/Mokele-mbembe"},{"n":"Mégalodon","kind":"gone","score":0,"e":"🦈","x":"il y a environ 3,6 millions d'années","d":"Requin géant aux dents de 18 cm.","m":"Jusqu'à 15-20 m, il chassait les baleines, qui ont gagné les eaux froides. Il n'est l'ancêtre ni du requin blanc… et il est bel et bien éteint.","w":"https://fr.wikipedia.org/wiki/Megalodon"},{"n":"Ptérodactyle","kind":"gone","score":0,"e":"🦴","x":"il y a environ 150 millions d'années","d":"Reptile volant à la crête et au long bec — qui n'était PAS un dinosaure.","m":"Les ptérosaures volaient avec un doigt géant tendu dans l'aile (« aile à doigt » en grec). L'un des premiers fossiles compris comme forme de vie disparue.","w":"https://fr.wikipedia.org/wiki/Ptérodactyle"},{"n":"Pégase","kind":"fake","score":0,"e":"🐎","d":"Cheval ailé de la mythologie grecque.","m":"Né du sang de Méduse, il a aidé Bellérophon à vaincre la Chimère et a donné son nom à une constellation.","w":"https://fr.wikipedia.org/wiki/Pégase_(mythologie)"},{"n":"Loup-garou","kind":"fake","score":0,"e":"🐺","d":"Humain se transformant en loup à la pleine lune.","m":"Folklore européen présent depuis l'Antiquité ; il a alimenté de véritables procès aux XVIe-XVIIe siècles.","w":"https://fr.wikipedia.org/wiki/Loup-garou"},{"n":"Cerbère","kind":"fake","score":0,"e":"🐕","d":"Chien à trois têtes gardien des Enfers grecs.","m":"Fils de Typhon et d'Échidna. Héraclès dut le capturer pour accomplir son douzième travail.","w":"https://fr.wikipedia.org/wiki/Cerbère"},{"n":"Hippogriffe","kind":"fake","score":0,"e":"🦅","d":"Aigle-cheval volant de la légende.","m":"Croisement d'aigle et de jument dans le poème Orlando Furioso (1516), popularisé par Harry Potter.","w":"https://fr.wikipedia.org/wiki/Hippogriffe"},{"n":"Bigfoot","kind":"fake","score":0,"e":"🦶","d":"Grand humanoïde velu censé hanter les forêts du nord-ouest américain.","m":"Sasquatch : empreintes géantes et photos floues depuis les années 1950 — toujours des canulars ou des malentendus.","w":"https://fr.wikipedia.org/wiki/Bigfoot"},{"n":"Monstre du Loch Ness","kind":"fake","score":0,"e":"🐉","d":"Créature aquatique légendaire du lac écossais.","m":"« Nessie » : la fameuse photo de 1934 était un canard (aveu en 1994), et les campagnes sonar n'ont jamais rien trouvé.","w":"https://fr.wikipedia.org/wiki/Monstre_du_Loch_Ness"},{"n":"Sleipnir","kind":"fake","score":0,"e":"🐎","d":"Cheval à 8 pattes d'Odin.","m":"Le plus rapide des chevaux de la mythologie nordique : il porte Odin entre les mondes. Huit pattes : aucune biologie ne résiste.","w":"https://fr.wikipedia.org/wiki/Sleipnir"},{"n":"Qilin","kind":"fake","score":0,"e":"🦌","d":"Créature chimérique chinoise, mi-cerf mi-dragon.","m":"Il apparaît à la naissance d'un sage — la légende dit qu'un qilin serait venu avant celle de Confucius.","w":"https://fr.wikipedia.org/wiki/Qilin"},{"n":"Nian","kind":"fake","score":0,"e":"🐉","d":"Bête du Nouvel An chinois, chassée par le rouge et le bruit.","m":"Il sortait chaque printemps dévorer les villageois, jusqu'à ce qu'on découvre qu'il craignait le rouge et les pétards — d'où les couleurs du Nouvel An.","w":"https://fr.wikipedia.org/wiki/Nian"},{"n":"Ammit","kind":"fake","score":0,"e":"🐊","d":"Dévoreuse de cœurs dans l'Égypte ancienne.","m":"Mi-crocodile, mi-lion, mi-hippopotame, elle dévorait le cœur des âmes indignes. Un démon, pas une divinité.","w":"https://fr.wikipedia.org/wiki/Ammit"},{"n":"Griffon","kind":"fake","score":0,"e":"🦁","d":"Créature mi-aigle mi-lion des mythologies proche-orientales.","m":"Corps de lion, tête et ailes d'aigle : gardien des trésors dans l'art minoen et le blason européen.","w":"https://fr.wikipedia.org/wiki/Griffon_(mythologie)"}];
+const PHOTOS = {"Abeille":"data:image/webp;base64,UklGRqBAAABXRUJQVlA4IJRAAAAQFAGdASrgAWgBPpVEnUqlo6YwqDdaKhASiU3c3AKn2js02+Tjm69zra0RQYuUP6Svjnxc+heQ+iLtX0Auo/+/6z/+t7AvMT/YnqHeaT90PVz/KD32/131Bv6F/buuR9ETy8f3Y+Ij+v/9z0ptTnmctctn35/+K9e/91zd+q/53mf1leLPAdf52kHwDgx60/jf2BvMH/veP9+T/7HsE/qD1Z/9vyK/YnsH/sX1r/Si/agv6FbxxQvqsZ2TLhj4nAloiI78mB0vRxI2QOu6kWtb5I5YPUc9q8f6so+gIANeiK4t5B6SbfqZvqdQ0bhbJkwWivS3ZLwhO63W6/DJufV4xg8Mzehxin2eT10x1LBqSaJgJpgN5tFsCJv3eR01A8HTzINEM3/8Rp7IshZGzJApG0J011rLxb/ff2Sf8bamE1GpvGacRx0pDA5CbUtNUf1Aib7cBJPqoZEtqPFrvK5PZAmmbbGiFE2U32Zq+smI39wIqWwn0tlsaFMfOYOrR1ePSHN6LjF4U2Uly2fYjQhXsN3gjxZWzLhte1o7laZD/+mNFKtxhQBXzYhgkwxMWisxrNOJEFEaCgCrWp+sovSMKqvZVnkNNOUHiT9YwrBNbyeEFtqzaskVB9/aTOg3tsjO8KS3MQlqF0t6mBEsJd19TCCwHebt1unO0fuX3907HPZVS0usL2D6zVqDMSUw7uccHi1b/5db7SQdN+Ekfl/EmFINWML8QwKYSnV9Jn5u1AG9fFc9q/MraE0lE1DMgWq/m7/lvo+/8Sqtp0AbBjjA4ezrxAbeZMB5JUOa01ALsJrG6MfuLnd7wFk66MCMeNphggRDMkwO5xJ5MYRgxrzxGtPi1Z1HPBZzLf2Y9JO5BJc7ly+/FRPbeyfvJCu5yYnEZDOm287AJijKBjDpP4cKT/XKYgGeyMuP9VUBYz6XmpbrK6trNe66An7ou35ZyItpp3M/X4ejgUFy2MRHjjnGhqY3eEYa69g99xPViDksCuL6APpr9N0/e08nshR5tLP4bNlhT5Sw255y025Ob43Si9RUWHb4qifOXGGx+fpPr2zCnylqnJiRFlQIeIadoQ7bfLzTP/DIOAsbENl1542h+sOR6R8sEs3CPgc64kC/yWOEtqCd5HwdoiYuDxtBIdNRa75u4MdZPW8NPPULCKNtcBG1fhUXzfCT7hTHslNVOJdv7RAg18CR+0nQd27itV4Lw0+F3YPYhV0rXmyMKsTk3J7Nn+cD8hx/ljPCEl/Xqp0A6qaSVLR3gN1MxpXvlgRTLRACmVw6G2gyLWsS+2ZWli8MXls5ncSc54yXykd9QE4h4MIbp4SwsOeZewYJtXzsYGpZGmDyk90gJ0y4eoFt389kA7V6itVEnm08+KeRMAW7671Bz+OVLatOhBIKpaGR8TTAPE4D9UK7RQbIiR8mjgRV5yysYk7+Iz/jKnqD/qtonrdZN3LglMBcppiEQDjuwhLJnJ2eYsWNCjzSYsdgyxYRhxV1WJmwXqXU/zoHBCYYwH88QPvGy9vpQHJOWDiTw+CCA2yz7YMEAClHP/JVjM0XeLHo2qy0paRbE2iWi64LgCmaBGzN0mPIIpiuT1va7mEsLWACYiG348W2qeuT41TP6zT1eaYC1S1pQ6P73EA1JN9UDATfiFpbjZ62FgsRKothSjw3hYWvYkKOySyIITl8kNIt8GqJsKV6UlJ114yVfBPxIqPU2ywWhHojZH1yTK63tZM9Oe7UH5aP3zeFkmtWR5ZjFVtPvMWOAF/YTXnsPxmcJjKBDS37tbIlSdo03WfVcMx2QvTDt5i7ZFlqc/CHaMB8o289leSWU3x+25/E/OUAGL0xvVOiJhlZ9YGb5xL6rgtqT51KxUMSP+V1EYMEnEIO74WkI+vqwB29XbNrk98WugpZAP5aQTxEgRI10ltt58CFR3n//1SVs0P4ltSUetiJ95P4qz/EBFMrRRLpRTBde7x3p6GTKnE9/AlNvBxuL3neeN/Va/aCS7FEVHMRxNegPhX0zyTBn1wUV0JPX8Xj/6YjTxvCUZ2RoLOYB6fmof3I51kMOq/KnjRh9//+3LybvrDoqE3NIJM01bRwckLQ3uxvTSeLe1Lzx5Cybtwn5ryk6Uke7N54Nqd3ZcYACQG3/zxRisfgWfOVHrw6DsG8kIxjC8kSLSpifkOI6wWw3Y1qlBL5p3KNuTu3waLfV0Dk5W6xbMsStg8l6Yh8Sjoe7LDNGLg9TXqtXMag3eNWyAkyNRSAqyOMPcRfQilakI9CjxtHCdV/Cox0uduAnHLmtS+TmL3AK1VcmkeMh9KaI4aptoEXWGrJhmQ48CmAgkWo1YdsAqSnIds0t47Sf+hY8fcSF1PVEyCvFjVBQwXBOiWyKRd8jK+w+YIYJ+EBTWXHDVsc900irOizIQirNx0ANnb10wCqcia50gz35brYM/Tq85SuNADQrvTfah210TYGV70DFnvVc40ZSd0m8Rgrzi9M+I6gzwa/FV7fChgJtH9j8/WhuMYNqPsU9CPSNDh0JbYq0KZ0WOCqqDztFR1uzt8c9wo9xTRUoc7t9ok7EW3QMg6emC2VrODHbvMIaftojTvKXBYODI+ccqejBKtRaJqHNdWMg3lUVwkoxEbsrAPRdOMnk6MCrEU3XJUZ/fwj8BTfEkNiYMzre2yH6yYrW12UHbiOf8mO+YBBdPk6iY11iPB7glhotFaC/nX23kwG08hEFtgd1wmpiErNGp6ZwtU+M4xDkjuCa6bayLl39ZBjJ+87vH9OYMGsgMALA4i+fvSIoTGVaxUdpB2AGEVe2cIXrzM+cQ5xjhVz/7bRo9Uc3LgmQ8TxZRhQ0vzc/g1yiYIT+eXoDX3vWXEFH+NWyvDEZ5CCJ8nZAblpCxIpLk4Eu3hgflYycMR889cvM7JSXeelu8L+ppY2EnGN0byxkKls/AHglq6CJUGCL5JJeoId+uAA/uOhPf/6Kp/+Fpv/8Y3sSeUWsxpWpp+TtvTG9wDMxjdWURaPRgmfj/hpBTbYVPq+Nwv9WiwED4Mf68vZ+hRdupnnqWAZ6z9Mjo8yYC6bHLmpOjT9Ggi8yZrysDpM7gNd1L9PAeK1Oy92VWz+QmwZlnUsSsiMMwGHBfOU+uWyq7NjbwzpJtzBwS4y1w2FNr0M16iMxdtkyklZTrLgXrS1HpGyn0iq/osrA4SoQwchUD4r5JGolDVJqF2ioMheow8mlTack6MjMzqGQZ35vtsFbPQUVQV2CD5CmVdFkn750iTzCb/tDXpHrYYYUXPBjuVMYfEkIfhAXeurCkOoDCzcyOFzaZSA8QyzZ9SnNtJXz0UDs0etwmo7lmZrEmVGJHqqe6mpzmd68kHC0JP0G3HVuPw8Ba+4jxQL2aUMQbWIQ1yg3dtHMSGeXtsv6jM73QZH0j2Xik/B4d3uOSijfme2VsjfOJmKk/GhjoHDIl7/R5I+v77dTTzau2Drdo3TZQuMq71eipLxZG8FwaWV2mEahf3LGb3gngqwHApXNG8x/d8I/mq98EDX1H2RXtipUhw/JTeOgo7hvKuW+n+PoxYSMMLDQ3Qb0niY2W8a+vAFW4BIl8znbLSSAj/arDlqhGrPUmC6sQvlnHGcLWwcRNcfgjJ1lS8oEJkmN9dS8KueT/4VpHhSWNjX3Oi4uIU4lTD+Eg9rzG16UOerLexbLVLmhMZPKSmbDD1dcXaVU/voyQGsu+AfFSiBm+I+WawWiHdzWqeGlWWN23atxSNsI8zgIIjQAFPtLcWaIVl42ITgwflj06GN5vYsfO9ZCeL3C5GFZzV1mkAyMgDrke41Oj6Xjn1Crcv7fvjZ1oyHdLs0ioDHeGd7+l1wn8g25A+YmZ49Ql19PZRyiaqiQM3yvETZPMZ03jG189RazEo0UfHE3jYDPlJSctW4/6dz3ejy+SGD/OhK20LBPp4nDMG3sGVzozk/Q8vZF1m0t7dSA/1Z8rQ1eahp+7yJb+HNpWR30vXGncH8T0UjXRoZbFynerURQiCUqLxY0G39Wngx7Aa2HVkDCqszDpJE3hMRCMzr6oeAzv7NO2wGh9/mUnbl9PJHv8ADzvZ2WEMZ0I8UfHuPSwpY8oHzhPnJ9cx4NJD/V8HQhwLcfb0SKYBi+TX9FwMZY0JCf1iCczM5I2LaSSKwXChyknc/9Bhbhz8+kyXJ7NULXggTmbtuV25utZ1533n1+avhlFG6WbhfzU8rnP4klPfPS39brWJZ5DvIXiqByfSXwRxTL0cMQnSeOp0bG5LfNoX9QEiK72tpd95uFihQMFu64BZGKN3jkP2CxE0qzPi8HqZx/UcDDRp1y7kmGbjPah8VM33+hzgnTgn96iOgwb3ND5MPxfw8WIB/JsDBLsUakBsVwpqAubnwBs9Hk+uvB00/DlVdgTjiopMZmN3WAMut/iDkmmvY8/E1ZaQGI/x/1ICuOznWm/+GR0Pm/cZ8FUKxbKNpy83gx48KlYuRtVUSj0rs/t2YL/LCxJ5sijJPDI9zxuLhDVuqdGNManl8VwGFArvTD+UzplYLPkfdkYIorpib2UY86bmeAiMJ2a5wTK9yDWJ0mYRXcD+v37BnuhGLYxvU3HzAu0aQihQErFdjbSQ8AAS2VHw0OljrHxLL+KteJtACQKpp2HQ/Z52qzyF7pLFPkyEN0HcUZlbgcBc4Yvpi/TqF+gbaSuOPVzp5VapukUc7erUnTtWpq3XpAzfrAMY0MiiyKGejhz+nYgiZOIskYRGMvlNP+SaDxI9+R90tnAL2WqtiYR28rx9/HM9Jz5aKv7574lHazYRq0TXEhrRr5fq4NVLqOOAOTo2OL/GEVaGRPzGvxd8kfE6MjIZXqME5h066CPiJsbBK5XjGcJGM/J5oKyYXxhRyro0G/054nxO0IK8hzErInrhtSOhll/XrlORer7b5v3dY+dysTFuSMa6oUb3i/uen/+ljS7lpEAvtv26EPAAVzMJ39eoVulcRUozQIMYk+ke6EggzcZ2EcYlFI7R1WaQsP8q9ByMCpd6Hd582QKeM2pjU0HUURaYJwoCjp9jW1R2f8iUDo39uKBMgF0G/jNT3uiltJKZaeqG8hpaJXTDTrAh+S0Vj+is0Hr0v20ygZTyp12shUCr1uoIJqaeyK+aEvAmhATWaDKh47sFWubpedHCu0Q4JExpZ4BeWf9JuBTjHTHQlAVc9GrehRevqw4LKx2VD7m9qoPoW9FrUgqTXYibDPy1hoS1yPlXvPDBZXmiSlKfyVf3rzYcL9olwMymtx5RSF2r3YRJXkkibDluZjH/I0Bn8IHWZSB3/v5W4Hv1as3HY+TbfqyVTvpxmW5q5GDi3TbroXyLf9oLrT87CQrycQ7CP45DJokIpG1l05w7EoZFxL3kfOxl3Y8W9xPd25XTmHWBFn+FoGB/bVxwuvMfj2NCAX0VtkyXFatLr+Gv29Lzof2RKU9rrNj6zUfGHYMCo5E/gnHlH/gM6tzPdzC3kmXIk60m0P6u5kN34IZpUoBELKv13/LLjoOaHA/3l/9ugUxFK4Kme8kEQ8SXQtT0WROtzcOuGX0tkixrGa9yIgz5ApgA6ugS84iMPrAXqgZhqgA/8fZTdo+Zk5iTKbzbiTM7fUyd6cukI1S5ckHISyZ2XObpaXWLGqLSP8jVBe94dggtC+V+wTu8rq+1sUa7bTJIU/etYE/LqaFs7yKrW8upqLn+c8IMm6QlFiMhT8d1mgSlVl/wFy2rbaBC1oxs60joN2PZSVsWU+H/o5gmccuAcdxIll2A8bmi3hkN1XWVtiiNgGuqYd1GQxh9is3ybeoLfOj39OrI6vlt/lNvMNV0V6FBIicTwLzsqbJKw2DjqJwUXXRMJQsoo1PzIdvcUq9hMB4PuHqdAeSaMbJmhGX3LepWK4gdYO6J/RiKORIQIcM7IEUQ8R/vggSTDJMk4HwTWyT/GxBvyND3xEdxJxCLhNSrr3CLSuTyUfdqhBO8xS68XB1x6bfZm90Ac5s/BeWuOjrjcIBk/KbHV3Cctw5KaV0S02OPG9fNsWuO2N6J/T/d2Y9iTuNzMMvsRnsEOsqwHd/xhUTPOb5LjxVKomtkyVJGrDb0lHpOWgaKyD9N55+VQePf7Qlo4tYoPahqQ//HKvdW03LFKVjMSQE+Y75Um4n4zVihZIoP/7kJ+Eh/pvXbX5KAGocMfzAoWm+B1qnBkb/tLDblCfBVHCDWtKwNA56YUqlx24G03lYhgAUpIKcoc6zd6CYfEuIFw+ZJDK8Dnv6tyuyzAczzO7wyMlxBNbLQcGnv4gaZr+LuovpF4V469huSdm7FxubchkBtnpaGs0P1lvWTqNwRme2QLMPhXIfRkJRvAHizD+SHahWAPOO/MYEzusrZMZ1nKlNgnQRdTNpegaeA7oRwymaC05nuI8sbHXAA+z+DnX/ZDnpnBCqCI/+7qMKri5W9ydT980MqZ6D0FoTbexPN/XJlrm9q/O0iKU7H2slNlmOJkP/5Y3qZHO/9wZMrzF2NHxZgPMxErAsvCXsJM9BHQ6TyVBE1ZKfq+8B7g4GqqZaYGWX8WRhpIH8cIoRdXzU3nyt6qY4XvFnh1g2xVR/FZ1Ws/6BSwKHy+mrNRxxirPm417k01u154Rs2mBTxY/tyh5E1q2se0/sUQ95v2RpEO2YUguU3HkQHEgoFfS4o6r6Ql/mWOjJpgN4oYumyBag2xCXqgGMMKy9PhzyVZTpJAaSgHQ5UW2zG7yMtZsWzhDm48vbSafozrlNDhicpv5eTjSvMne2RYyBPCMl39mfH1afzFsMflDCkIaZOuuvM06ewOePSuxEH+8199iOmuxkuMWoM1kEcAjYU/hzU5GCaq2pbv4GpGEP5wMbvlutODZvt0JaKnVg8brMNkZdWxZ6cU+SRSs0FA1N7EQjTp4VuDJ9GFh/Qak+InCqFxAf+80kA7LpIktJD3tLV48OWy22DIpF3A1xkxBC/g5ZE1Txc6iLnxjNcBWQuAyXAZ5pKQ12epFbMTg+Kb5km3HVLzALeiPk3hJ1hCODpLJbufsKEm5qrwiwhJ22lLnMdM8gH1l44p9HfUuoXhmTXKY2vUmRqc0ZJl9Hg3M+VqhpileOaq5VoB2CwFp7n+NDyeRgXQHRko52owiOilbeptMPbzEr+t/eezMG5KcLqSUqw5FDpos1V/2Ca8CMXhCiugP8StR5GpBH1Nlw5bC5fcS0IzrHYEIb2Mwy2VoIRbOVg837jF2T9ftxe89PxkuhL/OuM+uGl8oiEWT51FqdTSxi0Z1ourEXNcRohrJnTb0joGGvq3NoyvxtuWAUOOzcNboVwq6vCXiSEzZtGhA7vSLf7HVStmXCca2JSAO0fzKdpLATjb4pdoS+SvSZVZnj6Cjw/OhPetrPRzsQeVM6XMCVEjWnN2Hr7AVYXUlmLofPcwbalQIVS2SvIPW8qY9ekcOkaFsBJxthYnCInDsvXK3ocNAZdGVhnA0hpb1RhkCkVjo25zDF2p+qBPSJvscYso0bNs408Y7P6lsQpsKsxs66qkw6aZAGON8OnscD9JQk6TddCaNQDdeFE2ue8sdKCk3q55ARw4V/OlULhtSgaW1fuam5psFS+PwRFv9pCkZz4EKpPQR3goeOxK2F63iB+9pRpHXkyDTQhqDpteXNv1z9BOtzQq0DwENd7IyPjgyLvCj+uh7okUE8IzxuYIGsRrXt69wazVOG6s+/jOAjXJ40xOGPuV3yF4gZnV8wyyRacg7UZ4EQux6z1fD7g7OvBqCeQOkT+pQ3yjAssqL6xcViOgicI53OTHk6jLGRKEZojB3WMFkgALHZPXEL1ZLnqZoz/dvB8zBsP/76yuod1zU1yW0Z+rVlYBgZFtSfWD5A4wRAHYm/B8YfsjgsUicGH2ubbweLGJbTCvpRP08SZ1cDVnoCfQC/4TUYL83bC22XnuqjVWibxEXpLzVwtuqrkZMTS7jOtFSBDXwwPjaXRAJ+xiJvTwp+8rGakrNADMlhtE0CONMI8POJbj1yAihMB+zGXCLkw7mOjN9S+3Yb9jQXX83DdWTroi83K36xDFnd94PSZHa0dsy3lkF+M0zsf3Z+WLpKPXiJsYS13Vg+W3n3XpNXbMubm7zSJ55Ut2aH4D8vuze/Gkn1nq8/3eg7kqDCsw8rQM2BOXeDUddR2M7BqRhEnh+dSRjHgXQA2JUbdzjRsX8AFAJR+3SaX+rinAvsIcV1lsWlJs78qFJXtMOjpUqOtbXOma/LKI7Tpm5aDqV8Cbx2+ls/InItl36zxT0vDathAZjhDyURPlKlIY/MbxhPXxUfsJ2OiTkcKYHZYPAhTos/+vAJYeywdvWX/D5uzXScvW81Cr/kAHNBwpTQMEkTlvegL9X7D40SSUb6EzRvEiIbTGxh/ZEm2sYAT3wL1vYkdKDc6ePqYOl/BmS6vIL2DOwsdV1oP5aJCGwfFVFXw2ZAF6cegfODLUbWsZIMFO00limg065FambsUYJSvoOhRAvKLFHuhQ5BLJQ9IOtxHXasCubLr5G3NhJbpjKnOGijMYOrNAT6sUdTnNLVmNe54wHKKlZSNXMdCpZyctS4cf+BkNFkYu/5+C9MX/kqs9g5PQxzLZF6leLtmYDhIRfCUCeZP3q/8CFcPazYjk+0Cy6sWwT9wxv3V78+QkLnkTBKqmjpJ1bscdxWeP4w26QtKu6FLzO54Y0aSq1UzOLoa4L5TApZykJV0+riRs7Jdg7nC3gPf+MBqurXK5cHNFbgN0dJgL0M0s3hrWUaZ+fwseujjEu2F4kSGdvOkKdDceWTIs5Nx/whTtTQOD8a9Jb15ivQHpYoRYlfjDtYYZ77O14xSFmEYWGw7tOE1ipWtX0HES6Nj6x8hOJbDnQg7fVSsD4yvdwtq9cBr0ZplLSW+S8+tPIisMJugZ5jPUXSkNp4UskpeiWXHwLx3r9epRoCNGq0dZTSPX47G92EukV7KU9yIzQGftR+SWqZ+HhzuIqDo3OzSBdVQUvF4tj/Rh6EXaJRa8uM963L2jkkitzN4+eVHSw0K5wpfSl/QZhURNbF99SnxgZ4QN2wwyiiXtEPVf0uOz7N/5icV4OfEPF7SI6T64uFadjfTJ/qSXVirl6LDyxyvRL3x1EP+FVRSkP0N8F6V1CnTby0B18J6jfp9S/ybH36HqtUIEgS83iU4lX0tt6n8UDBsTVmmRl95Z7GgDQo99xPVMDDpGEts8VCNbNwKGM969uwjH/sDYI95vuLGiEIHCuTC43x6tNl0eNUH7N6l6acH/qFNRONjhfk5bx4w3Z92w00sOosWNulh5B4g5lxu2mYa9jPA07qP3gt8fun4ai2aibs97JrhLEIZpq7WSDwvEcdn0zeyTNNerp2MLiep3dzi/6wjSFNqUNxTbU7AQMSLx4WarKMZFCiR9wehbtPu+VLqDtKoUJKfiNOVfj+IyxsUCxwpdmkFZ1xt4/C03qn/HPm8NeE0SBzL1NHMDW1uTexjIyOGkGuLgZDC0sZliMliV9wNTyAQFSb1tQ4gVnC18XVYi+G/c/QFbFDT+sM0NFmxXLHH++z0wZQbwSjM1ixrYtfadg8s3ztn5JhLCsNPWdkgd8HwU77hnhOPy1GSVLOzRhrSj7IuFu1yth7OM5WnkMcUR2FC5Fm9/x+au6SjxpMZq5oeSXyhjtRSxeFFfU7PI2FA3Rf/MEd7TRBtqj5ZqBBG9s2ZvJQvR79Qw7ai5ShJoiZ+dy94TP0ox/N3GpZ4NOVn3nKp3jflJHTOpYTbBHpT0AEY6uj09RWZ03GS1klnj1WW/Wxy1kyFR+4o6Mq3dwUQFGzOhGZ1jbpz115l90om2eQIxy9ysaqczgA0vHjJ0rVKVpFCLs1SxcSUa/DzUJOd+xUJnYb5IF/Qq5yWCsjcwHlYs/3CNVVUxEGuZWbNP8VDCWrP0MpDsm+F5kanz/cZlXouD5mjd3WZT7XNZNvKxPP2iZ/qYBzhBx3SxAlAXfaZC3HXMe6lZE6WFlvQsTrzKSi3r7w0yHTlub60Uj76xosiMQU2sB7QZ6DpiBG5rqYBkUV+1F2T/sujNOP9x41piSsgeoCyCDv8YUWiQJmXH0MCWFykFbRNr7fIERkA7bH4nDTe0OYjvtI8xPdhR9kK9h3tlYnd69zLdWF5Rr4TiY6Wiq51LR6Gy2BgwTzC1V7uMBrkTQHfJUZtODWrbS9xMK6p9eZA4YI+43UEDPaQcP6kAQZZcGRnmuuQLgyRchUfq5/sLYSad3BTMxmJ8aaT7XnXslgHTJLO6V7PQsWNIsKTY5H93+jRsX6A3ksA8Ym/P8QwldsHShWzf8Ax56lb6uZag7evutY5Ibbf922zAWjO7YJjSj2PxGhYwDKCoQMto4T81e+2k0fpvPZ0h84eNkC1QwbotHTCmUwcdrKuLBE8abQUZ/fpPJqX/Us/oltsgE8xTFpDgyioIAUEOc/mBuS45Dc0/1Vgr3tdBapKK60niTdxgl4BRYt1Lc/3LkeqFnXJs+rXlqGF+BGyBSWyj2LCldERtlCHoju/kMeGQBuCqA0WxsR9O2RmpjgBQOYOc2KS7R22Mxiuvdv6apIeLs8yfaGavLc88McMU0Z9ku6bVIXtzFvyWTU3VRAC7QX88NbbTRz1L/w7Nu2iip61hhZTmNBfrJYRupiKLLgu6g4U0a8JQP3SfOeQXnwXAv+CqrYkgFfVt73RDYkgyvuAsg5ocF5aWzoqep7gM5JhK5hCWw61sWgOVjPF7wo+SaNspA71jDeiHI8IREz2964l9oCusynC1Lifwry4xiX+QCq9FLOXeO3CEFUXncn1YFt6o57cu9Mw9KVzFJckUmzGuAamwytskDlqGsC52Rg2/XDqTF7C6rtKwWc2b2tRMIzp/HkSupUEJwO1kKnQkQL3mNdf/UeZeFQahLnArRev0E6VUZ2SZT0R7lacdrxWwweEhOH6kfH3UZhSCWDdqOWZijynGvxG+jxxVMUv074M+jOYTSpgFWSemLV7WxAG5R2Rckq4GfgMtuvbo+zYBNHZykXFKB2ST+C2HKfpoBY9LdPGsqRIbJjFyvYbpeV7eudRwh7KHVtovhjoHf9aCZewbJ+swH9PMz41NJtAbg2Jv2DwJOdwt26Ix/7PoVKtUjOQmyocQU4CioZ8Xs2al6uenM/FuOI6ZjuQvZkZg2Ts+E4RswCHwSoNYju7ETXE1S4TAhvsLKU35Tviz6Qu7IGhz1H7JdZ495pBinokkbgOAPPGGwt7Tny0KhVBiSjO6gJSge/KBgWNKTtXwd6RcLW06W+3CLXvUYORK3TugahsYv+uaNctPai5WG6CqvWl24sfPRsnXEY8NWs+Q6f8kZiNoDMm9vCblRwbTvOrYCVFucH9zxkLRrXw+1W3tb+KiLUXLOKkbV8EK+YJnY9CZy/4gKdwdMGtnz6miigH70ugzO0/dmnCYsUnMI2RBZDzGEqatuCnqK9MTnsJ9TUkMx4WD2pFl6qyigm5IL7DuPqlbV/a08KWc/x60Ua1iUbdmtJ6s0QNnu3dDeEefXMW3U5eTfDfblnwahYaO9g01tE1zqmY9s70wVXNAHekCx7m6uhD26Z+09K3I52HcYatI05qqOsbBPm1SiJQ0jFmmUHVHWuEjQjI19/c/PWH+IsxxCGXKG3+ybwyffkpnGw+Q8sRsGWZ8Nszttk+pnAWel+d0SPg+a8h6+XcxbUyD3Sv9jzqLRP/qxvgiR5KAG3BiiS0YeNlDlsi3zBJ79w8nfQS26swAnixuA2cVN6JJaASmJKIFK16T2Zcx6crB9+vdcLN46B9PA7aH+ykd4Gkyflo2Rh5mJm7ssXNFN8Wv9p6LOTQjQmmBzQkmxiBXSGnAS9N4PPiCGkS87Ce3/uBWIkCE7ZzBieGY4DdYQZK3gFmX72yOrGD/3sn3HkPB9EtobEfG7smBVFxX8ZCAbye1CNpeWmjiSOIMePhddsvL2iXglW3ORFwOH7KYaC5aC4x1caT4aIfhMHqnXaJV/Jwkx0yndaGkfPnl5p99WUSzokCFJD79jK1vAB+woesz3gPVyHGQOku42H4gE39KOQPVAAkKhwErvHOs1U4S0Na9toWqQT65e3ol44q0BJ5VJVt949r7nXFzl7BmtsBgufrYgDgpSS2vRS7zUu5gOo6go5FcvKT138CItADnGCAuIX0mE/aENz/qLRd77laNJZ85neq3jRUi2Xu/RbPf4SB7At+FJEQLhqfwajOaYeBhhqk1+Z5t5nZF1iCOFmRKMClNtV/0WALFnOKpH7Jeea+eGuLxlflQMw0pfAmljyIZ+KqnyvHzF4CoDjjxEj8q8arZtO2qSSiQUYy0rjHznp9ftxeZmwSb3jTtloeKzAWuTxYUfckhvaVMGQEUhDg2Geg6te2TtBCXJigAV/UVp7Nq2BNq/hcXN60O365BSKPHkQSHfd/LOr49SEJJfhMunXu1iTPNIm2jAinnJM6NWc9GaAioT9Otp1wAmEqKK6aDBWbew2va3V8IpBRygAiwrOOHzKlye4mkIC3RZt1ebfXl+TOioVIxV7VB2E9hi5P6+ZKZGxoVsk7MB0wKZlV004lHidUOSPnmP2HC1jVUog2z+yNMGwGsQ4f1PPYcaIi1Gae6r3u0fAX81cnBpnycs0+Lc7U/9WPRm7Abt+xJ1OWgsV6lzMq4nQXf6DLIMINqiCX6cTbMzreTmjFULGMNQty2+y3h0oI8Hp15X9T+0n+PxHPExrO2ldsWKSJBNYHa6x8cyloaS7M3tVM9Rk+sx9ewLrU7d9ZY10yYH7MzDKqgjvO0gdtvkfYC+cG3Rv38sUoG7MFYn4uQz8ESwTq/YMx+8Oxb5ouTp9M0MnfdM7h9vZEVov9b1WeH9mNvKZkFdl/Vfqoow2mfRbSXKy+XJmDr6Kyu1ur2onfWx1cRAJds+Eff7vqcnHSvfPn6TFc/5oTyzuNZodwThi7VP+Uvb/3INcE8d3CtvReV3j3rhxoNFHveCNpMOqHbGQ5iqH7ovrCjk3ZNMfw2h8albO/Bdo0d18GvbgjMqxCZ+eAUf8WpD+1eXD3A7c1Pa+adLRQ422ldgijZFaahUpxVl0UP2qs84ZxXerttchKh/mhaAK+q1xxkaSgPB1s2v67UHE/Wg64wBYvshzE2n4mXiFMiinWFzjBy/qFseRQ0xSm3FMGNLWsXzJk/k3osuW4W4fuSov4Q4MgCSMLhAi1dr3Q8Ye9NObcYayEHyaEDEKz+BFU5OtCIQaztY8HjqoW92NAr/4crUhjVdZ7UlpdY9o6h6wvccp7dc8TvXWosUq1UAcMD8RTqXPxHqLNlh5LHN64dlUW5ZU7uSketBcmU+9UsmlgYlXXm0/dQumAZ4SD24aegqO/eHG6Nm1RwNaifu/uQ1uCIQ0BQFFePup7eo33QBSvgrkAbmLgTdkgpEkPTzaIByS4WIv9jYqELtRtClxoePotuFx4WImkEl8P9T1fpUlaodT577WVKXc4yvL+R5XFQ/O9X6ZQ0823i5AZopDj9NVJbyEguY1q/HFYtU5UniL6nj11Zk2R4LzgXEtE3jCp5ocgyiPku0NsPBrBekUCQQ2N45sbBhkU33Qb093iWbatnWIuZk49OuQRbzmSd15fp9ooPXdTM2UhyQuk+OIrQf6+BW/Wt51chG8QVNrbHITgemuh5QNjrjXNXhIwoQlu17GDO13kO4NBPIK5Q42aokfQyPzIra+0jdV7Nfuk8AeN/AUyBxjN3oG2eNNEBlMwPaJCK+6RKgpbqEdzyNTW1A3LnCSMWb5eyZyIatH8CEaT2ettxzzTUi4P2pU4TPv5ZwY2XYOObj4BChmIZtBzPU2yw/9F6RdQx8NViXAyormszORd/f1gT3tLmNM7E1ZqVDLpCE3kk2Cg4Q70sxx9LOJbWAP2lrtZC+yfQLIvfPOBOi9xbk3/htekZRS2Rf4tG3T2uKE2qCbc4lj/BtTs/cIhWtI3gdI5QCXyZIApqW65N4klQRFrZO1qIdr+xJcQKZap23cf/hrfAOFtVOSFoAbgnQ85eSuTD4JI7mgvMUSJRyt3iV7Wvyg4LJPek6Cs6Cm4SPDIQMD7HI/Yr1wKGymXVTRecF0tkVBuWe5sbA7kbYcMYRfln9obxcEV2U6vDcRtJVDzFPDyK1DW4OriNSwFUaCggyDpySb+HjSyyRi+UKVOHQdt3Y5SI/Nay9J5u6Jksq0WdlO9fKRaS/AZb54wD/Yxa52gX4diUROyj8A8BHKiVj8MZJgWJRhcQnyFVuJnNtGXf6QpSvdY6mV15X7sx+8+MExX9jHwyO0RXXyqb4x47cmcG27nKd34NUH3t5c64Q06+KNEGkm5cQK34LRvtZ9tBDwq8p5nzPGvmijWsqAa0drwu5dQj+749cke3WwKhvOdwxq73QTFqp6Zg24TJ0rKBzixo34pzeWAj78yv8WBVj6A7ARYVvGRynXjB99QU1ospwc9luHM52SknCgQPMsdwYwIYTtSlBbZS3bLsIdIgCbdsYM9T1AmxGnMz7RG79yEg6aHhywTX/RcoTpg13pE87ygMnWhkQoKqO1XBh9BM5iBCM8hi5NjwAJ4fZKN7vZHFz4rGKQMvOuoZ7MQ1YAfvgN7pMCP9Bo3jgNsON+W92CPurtri/qsvjPAQkORzovMnvFlOBlVrTqpAPdCCKH34KhvH7JhBex8brvEUXzza8v0eJtSusfoA7kdAjMD6D69C/hJN1+Seqha6t6QghYvW53NWs9rcI0YGkVfTXm/XRGnqqS/qbfUukt8SdJWjI8cOa0QlmU2JWVymLXQKZP6na3KOog/r8MCQ7xJu5y0ncxLO9q9nE1/DcQFHpDkiyvIpL/BKXs7lkmC69xUyStp8PK7Bmsz2LqipyCHNitn0o1m+xTc3ywo8MXMd0nDkyH45qj2bvW+5qSiSOMaO6wudTEegzIf6lGeOFRbcPpzH+qWvJOhrKJWLE8dil0UVz8oczPGxZUIfQJgpPQI6vIh0j8a5i0VaIEeOIwbOCFZfY9GwrfhgHukdNNsp1eVdBeQDvYrXbuezrjd/SOfmS8cLTbxtoa2Jl6c2SVVyexCtHpLb9cJxia2bq6neptyf1c+N78AuOwn9iWUD7ykNT0q0lHdCPMS1clpwgTRpmNMBq48VCQb9sXUb48QwCPlv0Ara4QT9Owsz3s6ONaRfFvqAuEupwCykRJ8Lpm0bOjqy5Ksa5ebipKlCxClHoqY+YR2f4lMVf3MRyC2h1UcUsm1rIW/7LPKLR8nxv5oI2pR/7nS15qaCQPBbXkuVHrf7LWMquB0AHYLoqjaiL8CNS2WVAHFgSUXGsjBvRsy/YI1gDT7eMvL0u9Dq4ZCcYvgCNqLIHxQ8yTmfAZYcl+h34OpzEg1NDmyfFpDUu9C8WxhZj56RBA1Rt109II7ylXwxtkkOtFYM5g/ZrHqclmBYXLA/xrfTm+KLF/0MZXurj5ATI3NS3mx994neyVm7f0l01kr7bEN4nL2dA33oYqKlP2gxMODeyxMac9fPEhomUw7OObl9RalrmnqTBhd6AV+0xfWFNTqvVglDsj3NPHuwZGKhFTSDLFceAYalLeXk7x4cC1k6H6kTUs0SZYbcUVffJHgcpDuKRuZ69PIkUOh8deuDTEZk6NEzIfup416e0bYVE73wH8h8ZrfR/iI1Wjq+NHOzHri2BFG+kzj+E7c0weayE7bV9gb7Lz3yHAhupnhWd0R2nk+Onffd5KPFM6kO7qn24cw6bCAOztWzgqVmG/UMC7tKnxv59D8Fo2QPttND+PgOjYGzQZWIXLsd5OruERTM3PM4LitojUEsmQ/uXgYV9hbf1etVJCk6vW9l8oojuavhMaTClT2yEadXLo5gefKOFmW4TPuU9Ppikx6C+LTzuFD1O7B9OzZ372BXoRo9u1WIQrH4yqaOY/HFOL/gTYlFwJquXAYxMzZqvce3Y3Zdr9vhGklhXQPjOQPmcW4kNmjcpV3uLiMu5hOKVlCo+JAye3R91lQFjiSyIMQ/K5/oGNUtc59cgSeqCvAUvFa+Cd1PMXnArZkbUPXqHsn/tQqePAuedlzMbW2Ito3ObBqTmlnQEU+huKozVnj7gaN7eRp5ZTU7/SbLQd73lTY522EjSR3V9mefdxuxuHlySyJlLrDGZlc/ugx816ioEYhRqyMrLUtBgTvDwhvcZHNIN/omn0HNHOlN1ueh95zi8xX3MnYLmETU+nv6S7rgNkW7kI9j1aWlMK19vZqj6YXjqWGDbauwCN8Do0epHvgQxB03HT0gHN0kOPTxh7b7tuPY10fka2YPnLBtslM3ea3DafFJNBJG4ErAKiE+dz1LKG7J+ib6D9UymfMu8nIaBGXdEfwNyMTfEg6oHaAJY0feRJ6omTvgle7jDyYEh8Z4yev7Sb8nkdBnVAnN4ZPOPR3GwN2Z4T7G3KCFdUDC1E8eypJp3r5oQXbvFITlxDVRUkCEwISbj9yGkLst7gqPV/t4ctMyvV52fBN+Yn1vpAPRhiM/EhfBalJHH1I6ge6HvamHybIIoHx2/bqB8dXr6e9pU22w3SnQmeoF1yySPhLwgC7TYu13ydcJpMPcHNGcT+se9meLD+n6rdDsfOW8NfHMS68iCVfZGJZo8fASshScDLoHgPGwTxiXLEzEx6b0A4ew73k5F5IN1o4G1zxRmHaU/dC0w/PvAIq/Msk6idtiblc+CMZFyjwQHo6WYbIN78jO0MTo5Ay8VFl76in6J83NS3pY1iWgydYeg+1VtF1kl1tSufPm95q+D8VZVMe7Sx0Q2Rw4oQW56637N8fxEeC2VDQ4yMPki86xMecAqMRl77iEdOlAee13QdX91unhVxCfaVOnOVwg9Q3dpWi7EYKeU8Tmc38QvkEpyIF/UllHx3Jk4Gq12qz/Zn4iSBCK0AB+bRlY43PtRpM9wTNzOrN+5ZecZ0UmeAahnu9AuHf1Dh4/DX6eB3SpPO+9anef53m++chVWRbXAghP6M2udddVKyo0J2EnPMoXjHt963F1vQVAHf2Jc78E9c/6Z5dzuyd0tABT82+P9FcFGe+t8a4EZVDbnxZ2IYaJLSLO380PDQHFTBTXjtR5yk7ZjexQg/oFWx+P4RF57MTHq6wmbkR5RPTTvnQDUk41kKEQmydJ+s0jmGQkVmHZ5CMNuMX04a4MAbh4djcNMPkqU15sNhyrRQ4i131MquLc5kqLvpoz/37E86tnPpJuFCEsqe8XhT5Z2RBrup/O/ZKRWsPwG5dc4Gf3MbP+jIMQ0qS33bG9ngNU7mNeeI2fcTa5MpiZd/2c90aHoDO3z6DNqqx8qTDL2O3jRJgxqBi74Y3dzJMqTvJ6Vcyf3wSWwdZIF9OegMOYCTYaaboMye44U7vdqAsVLPw2q2NUwJAmK4dcP1+TW0FANNhufMPKE7x0Qx+j6qZLQ2fD8WYkpC8Hf/gJSRM+h23Y8ExdpeU5dVwsBkcA0PbyoKfM+h7YSmE+8K/OOflbnhyuDn/dB7TLMHU2nbdQw2naMUMmDAH/3T8GcE2rsyeX3r89YAp2VE8VwELuqdTMToXv4MMpZl/GlYTbduaXPuJtgVV7XvxVDvJI/bzNoXvXqlsu5Qb5GvINbsf6DwYw5YemdFeqdZCUIqZaCyYug4eMPlubsOSx8WCFQx0MkCAkOJKaKhzsnxTWbnl89LnG7bNNcPl0hG/APS7iwwgIHnh6FOBNQOiOsKlxuDxDdibuo4FiA2o2HayGcF4lET6y3HyGL1Qa7OKaeu1svC/nsgezOFc9mGUTIoDewevaTaBB3RucQFNaYA18NxgxWz7Slun9MutQDXpuk/3/s132u+U+/j7En8P5hgtWWnbSbPHo1Y8jXdi+1M7MoCYNEavpbVBtcOzZxK1wlwUrkgF9fWSNuBwYBTcxrewwzbmsmDL9yKR7UeDhPDkd2r//MDCXmfsAKryZbTz6GmhEmiWVNjhtdNAEYuyJCSeDudVruFqdk8XC2N2UUXbJSH4TCHr27DeGa+nQ/dWTy9VvG9zN3WEiabasFqpyVVxq56wkD2iTeZxVQw1iZYYko2Bh3MEc3e9qVsrOc9DHarTonLRRnNrYlUBrFZAXHPLl41n32aT3mVNsdE/x66w3dm236+WTti74OYdTNtBijHgJtaIb+4Ts6/5gAsSGQmFj2+kO+FQPHGTSj0BuwqTu1K/mtn9Sap6L95bO/34w+gfd0kkeO/fpl431tvm+5FTn3zai+8d3A+N1/aIoXH8sF4lLEU595w38IHxkXUKjwpdn5o5ZRGLgTG5l848UkweyU5FJc9+M3Go+3eKmf/ZQem/PC4cjWm9N1fuxG5yehp4jFaYtCd/luhNFSpIzK3r3aNoSVO6w4z+6gPyfTY92/qPd/reAhZD5fvZmwnOG93aBzEQ2LEQ3xOeGA5F3BdsQV4bA+t/Knkc/xlh+oR20FQ1Ex41vximt64676ki7T2P5kpHU/xkhY10lQehCOoKTHIZ2Gn9vFIu9rULChDMJx2Kz+hzq09XRs/nfXJEUVkyuL9OS4S8wqlyeJZiAPVyqmsFK2ROPjSjIfPuQFmPFu0+tpJBBdZiZmbpqprOlqFZW0/fiNs+851dtr/KUSlp7PWNcsKxbfx39Ddo42V4udKctDrIjhBn0CZ0F1Gg4u3f95XvwNiEpdBHw9HUgP/QVdFc4uAihlrJWhSt9lQI4opbuKeGazM2YqAGAi23e0QUYwuMzOsZbdlBTDXNnGERNZRuxl/VCknthnWdzyAlG4f7+cj95vomrnD/AGtrpY7UWXltSmEX1lK32pfDLPL7C304mgSmd3/Id20dg0sduqBr46NgLNr7Jc8cr7qsjd1B5Htp2h2lk491UqQ5fS8odzIP7cfz82IK8czFqtlpLNuqEpUrAZRmsQhJXLRzhPcnDDqejLYRx8Z0wg0dbmUIkXqYujALmPkAXAKA5xaaD+tXHugksk+WhQI/RV7k+/LaqGJB1MivbKOzTUbQW4ABwTjjSPYMfD+9RohfgNs25F4fzcuYFsACucSsp9XWPoqb5RQnIVKC8RTILiwe2+lJf+2EYyZUhcOp4f1KeaxamhnBavH9c9sMJiukwzj8vC0QcMIhZ3cVG+RSTrd52Eqm0f/ZeZTyKBz479K8sK8bNEc7LaOdTw86FqjXM/8dcJG1JwPkxGqbIFRgDpEyG4KmbBESjeoR3y8XV8DusvybIeGPaK5YqrdvxC691/yIEQLKarNtayYfoAjXfRCvIRunVenL81sTi1jHZxp3lDnSkvoXvZIlFIfZ0PnSObzy8zTvY8CaWPTb+5f69odXR3KVvIdd/v0QDmlK8NnAxgKw2fEtHZFM3ABPl1fYYmWvJZWs/w5rcLa+tp74AK8LjmW1HvfYqCYDiqDE+zBBLBKix6xlrR65Mlw+LzS2u595cOP6hCPPN7Dzage+w8m9M7by16AUPSJmkrUcZTcA3JCi51qpOsWhPEFJ19jXjFQRhTJwLPQpw/XF+eKhowBqAeuE9WPAk24rGvXomEyozg5ifUbUu5WVPGxVHzVG2mBUFdtG6opOSqhbJczVPa7sUjfUY8DEC9op3T1T2opXnsdmZ2VI9gZjgDO0JJHosbOqYueptyVkX25uTxqzZ35IQGzzwGU3gupU5TQrKOzOe4YKoQInQgmy83bIhmBBK1aarjKlDaE+PoFV8sfGyGWRLsUC8UyDmtBqC1QFJU+7T0Tw4WaUVELXYp1fDZEmog1BT97LKVUc/DtVZ8Fm7EEEn5IbBtfo9e5Z5wJmKf2C0vAZpTu3bQy4/URO6U99CSglvpmPOPjMrAfWhR+ciI27v2fbP22vn6H/bUaeECSjpp/nHXPTQ+pzCKRp4HFVyV4IV/SjitXA8LM6mu46l+sLV5WdxXqHi/v5HbExMDX8epbWmfaLT1vOn5/Qb1QcitPKwzIdqvzZii6Uf9AUurwoyoVy3rkczWamqfx84UcG7Cyhwzck1IuMUfoVwmumA1D/+0N/Sy1UeePhCRcCTmTtBmllfAIcskIvTUzZPwnwCt5DQgfpeaCHOFWmP9hFdaW0pR35so38pH1FUgH2PvxnBOJcWLnJNbGdaaWTQmgSrLuNKRWW5et1grD+t5G+jhNAusqMXStctxuk6YfLx/EQiTNxnMxBjMux90rzUFf0uct9+3mspFyVQPCHQUoDNzhZeJKVAkVr2SefpnAmFO9WmIc4AQ724sW1/JCD5UO4GHAFtQ8lcgBcCu+3mch2OPXNuFDgV2B5i0xO0zFKGBjtUmFiRgJnHmIhzFPARSGDAl6s8CjESpjz+/boEldIQd9zl9aWoWqf3EiO/9pOB4iBA4SiCgCYcQ7x/AukskSEzYHQVaUQL4LaTGl0ouz1KKoiro3oWH1UczvMyXN43aymxYBopRCPTglcl2ZKu4+tDeTQ87d7yhBpTXO5amM7R0qTh4uaVL/QijU2cgHWGpTESwL7lKKew/CNga6tNqy35pQ8WoDQG6heHnX0DrZsh28hC+5lbqvian7/PjKXNDsaNegkfWoAv0leOVOVF8vYT2wprzVYl+DXxORpdQWP7M4A+wsOfLr5NvCGrrZH31trz7sN6r4u7sTPsJWziNNku4V6h00i+nI48mGlDVMppHhJd7/9fPCh4Kq49GEc9Ti9GiEbCSLg3FHG4ZvZaAom05VnOUyr5WJZwn8y6x/48xPuvw3hGdIJd3ZWLuiHhtte0ENTiHYkoX35yy/QmoQ1FxgrUXHan3vbcd3FCOzDkyl4DrvuFcNxWOifBhw/aMrNtT6X8ipGKYiCiLjRhSJSLWyb1WsRwpgOhAptr2FIxyESJ7VXIMb0HEjGPY4abxTvnyOSHUjXgL4VtVWgC6rTOgSzUvUF7LB1Fa+8XOAFHw4JCfXfXVXr23HrHUcSkTR0G365DRbEAcz8s/0/C1i9f+ezDmsAFdUrGW17lPpPEAzsl9JrczpUbhCt2fP2kgt5HbynxsRkP/as/a1s8AgWWI8JS9/5lU4UyHT7tXK4cXKUYOwgN9WbDVeaeZYXzvUzxRwQuKNEetL1jmsnmUK+VWwr7XFWUc2XiLvyZ9dpRFg/t5eOmd+LT/86s6ed1BJg6uHaPPePAhSGeZcxOlkWC4nyCAZRAPfihxpLNSi9r5IOFutIW9H1h16l2yXrntOs16NgwmA0B2JNzBJLNIFvCr6m0jj1DtSm2OxI40vt+3yhbQPBqg2W4LWXRddSO5rh1IzzGzl2/4avTDeDMaUEy8n1TcuHrovg+FlqbyWF78uZ0GlyWK1MhaC8dZvzrNM78YzDCfj18m0IYyw15Zj/sYt3LVHmPSO8GXn7cF2KfWZmG0DPJcgF5qKoDztvHKpuaaYdPg3ip1Mtp5IZTRk/8jJYuG1Z+yIjTlbs1xEj1AvkXTCFjB/Nel68YXIinQ8nzPDh9t8ad12b4M2ltol9SsmrKo+gmgmivHCvyfB9a3f2tcneEOAfAopNkg/ubYov5qiEd4BTv3ncSyUPh8n6iN7Xq8x5NmBK1eqPJoYM66m6+6o7L0+XI88IJhe7qGoV2xvNFX95IrKYC3Fzm/FWyFegRhVUtqsnuLlUGBsYJWQBE+JMuHXyeGcouymCBjURF8v+uo915PBmNXjRDnPNy6lsMZ9V6+zeFRG2G1yHyO6dxmgib4O4pIO5dEsc0fzPGyQCgEAtjPx5lFnC7E4rgHocG2/WJSrhyjVFyeGYdyjJj68sJdkX5NQtI0KblSN5YzAMjc5rdzQdCKZ31WOr6JjzRUQ1745pQUdl421/OmTTGvFKrVMXIYaSMJaOpbolduybIW+wH0VFxtTVEG60he01SsNiOxgsp970RGV3ymxUIkcY1lgCHsYaPEQE/0TcuGN9QDQkRZgCDPZ2Ad+lRBLU4DhOY3mf8U9I6FtXow2YdW7q+vWNHXu00fQntXIdQZokqiKjhRjyc8mjvxPnulnS0crlIPspSWORezRkJjWiYe6/bj0+UNxoUgz8Vj9cq7DE+4LCaw7jwCZqoPmQGqCFGY0lcWYK5LYMiN3YPOHeEufFxae7+UWgAAA==","Aigle":"data:image/webp;base64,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","Ammit":"data:image/webp;base64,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
+const LEVELS = [
+  { name: "Facile", cls: "lvl-easy", realScore: 4, impScore: 0, rounds: 6 },
+  { name: "Moyen", cls: "lvl-mid", realScore: 3, impScore: 1, rounds: 6 },
+  { name: "Difficile", cls: "lvl-hard", realScore: 2, impScore: 2, rounds: 8 },
+  { name: "Très difficile", cls: "lvl-vhard", realScore: 1, impScore: 3, rounds: 8 },
+  { name: "IMPOSSIBLE", cls: "lvl-imp", realScore: 0, impScore: 4, rounds: Infinity },
+];
+const SKEY = "quel-animal-app-v1", RKEY = "quel-animal-app-records-v1";
+const byScore = {};
+for (const a of DATA) (byScore[a.kind + a.score] ??= []).push(a);
+
+const $ = (h) => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstElementChild; };
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function shuffle(a) { const x = [...a]; for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; }
+function pickUnused(pool, used, n) {
+  let avail = pool.filter((a) => !used.includes(a.n));
+  if (avail.length < n) avail = pool;
+  return shuffle(avail).slice(0, n);
+}
+function levelFor(i) { let acc = 0; for (const l of LEVELS) { acc += l.rounds; if (i < acc) return l; } return LEVELS[LEVELS.length - 1]; }
+function makeRound(i, used) {
+  const l = levelFor(i);
+  const reals = pickUnused(byScore["real" + l.realScore] || [], used, 3);
+  const imps = pickUnused(DATA.filter((a) => a.kind !== "real" && a.score === l.impScore), used, 1);
+  return { i, lvl: l, cards: shuffle([...reals, ...imps]) };
+}
+function fresh() {
+  return { roundIndex: 0, used: [], round: makeRound(0, []), selected: null, score: 0, streak: 0, best: 0, ok: 0, ko: 0, phase: "intro" };
+}
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SKEY));
+    if (s && s.round && Array.isArray(s.round.cards) && s.round.cards.length === 4) return s;
+  } catch (e) {}
+  return null;
+}
+function save() { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} }
+function loadRecords() {
+  try {
+    const r = JSON.parse(localStorage.getItem(RKEY));
+    if (r && typeof r.bestStreak === "number" && typeof r.bestScore === "number") return r;
+  } catch (e) {}
+  return { bestStreak: 0, bestScore: 0 };
+}
+let S = load() || fresh();
+let R = loadRecords();
+function bumpRecords() {
+  const nb = Math.max(R.bestStreak, S.best), ns = Math.max(R.bestScore, S.score);
+  if (nb !== R.bestStreak || ns !== R.bestScore) {
+    const isRecord = nb > R.bestStreak;
+    R = { bestStreak: nb, bestScore: ns };
+    try { localStorage.setItem(RKEY, JSON.stringify(R)); } catch (e) {}
+    if (isRecord && S.best > 0) { sound("record"); pulseRecord = true; }
+  }
+}
+
+let muted = localStorage.getItem("qa-muted") === "1";
+let audioCtx = null;
+function sound(kind) {
+  if (muted) return;
+  try {
+    audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
+    const t = audioCtx.currentTime;
+    const seq = kind === "good" ? [[660, 0], [880, 0.09]] : kind === "bad" ? [[220, 0], [165, 0.12]] : kind === "record" ? [[523, 0], [659, 0.09], [784, 0.18], [1047, 0.27]] : null;
+    if (!seq) return;
+    for (const [f, dt] of seq) {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = kind === "bad" ? "sawtooth" : "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.001, t + dt); g.gain.exponentialRampToValueAtTime(kind === "bad" ? 0.08 : 0.12, t + dt + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dt + 0.22);
+      o.connect(g).connect(audioCtx.destination); o.start(t + dt); o.stop(t + dt + 0.25);
+    }
+  } catch (e) {}
+}
+
+let pulseRecord = false;
+let modalCard = null;
+const app = document.getElementById("app");
+const homeBtn = document.getElementById("homebtn");
+homeBtn.onclick = () => { if (MP) { mpQuit(); return; } closeModal(); S = { ...fresh() }; save(); soloAnimRound = -9; render(); };
+let soloAnimRound = -9;
+let mpAnimRound = -9;
+
+const badge = (c) => c.kind === "fake" ? { t: "FICTIF (n'a jamais existé)", c: "fake" } : c.kind === "gone" ? { t: "DISPARU (a existé)", c: "gone" } : { t: "RÉEL", c: "real" };
+const UICN = { DOM: "Animal domestique", LC: "Préoccupation mineure", NT: "Quasi menacé", VU: "Vulnérable", EN: "En danger", CR: "En danger critique", EW: "Éteint à l'état sauvage (réintroduit)", DD: "Données insuffisantes", NE: "Non évaluée", VAR: "Variable selon les espèces" };
+
+function render() {
+  const answered = S.selected !== null;
+  const imp = S.round.cards.find((c) => c.kind !== "real");
+  homeBtn.hidden = S.phase === "intro";
+  app.innerHTML = "";
+
+  const head = $(`<header class="bar">
+    <div>
+      <h1>🐾 Quel animal ne <span>rencontrerez-vous jamais</span> ?</h1>
+      <p class="sub">Une seule vie. Repérez l'animal que vous ne croiserez jamais.</p>
+    </div>
+    <div class="stats">
+      <div class="chip"><b>${S.score}</b><small>Points</small></div>
+      <div class="chip"><b>🔥 ${S.streak}</b><small>Série</small></div>
+      <div class="chip record${pulseRecord ? " pulse" : ""}" title="Meilleure série, toutes parties"><b>🏆 ${R.bestStreak}</b><small>Record</small></div>
+      <button class="soundbtn" id="mute" aria-label="${muted ? "Activer" : "Couper"} les sons">${muted ? "🔇" : "🔊"}</button>
+    </div>
+  </header>`);
+  app.appendChild(head);
+  head.querySelector("#mute").onclick = () => { muted = !muted; localStorage.setItem("qa-muted", muted ? "1" : "0"); render(); };
+  pulseRecord = false;
+
+  if (S.phase !== "intro") {
+    app.appendChild($(`
+      <div class="roundbar">
+        <span class="pill" style="background:rgba(255,255,255,.1)">Manche ${S.roundIndex + 1}</span>
+        <span class="pill ${S.round.lvl.cls}">Niveau : ${S.round.lvl.name}</span>
+        <span class="count">✅ ${S.ok} · ❌ ${S.ko}</span>
+      </div>`));
+  }
+
+  if (answered && S.phase === "playing") {
+    const good = imp.n === S.selected;
+    app.appendChild($(`
+      <div class="banner ${good ? "good" : "bad"}">
+        ${good
+          ? `🎉 Bien vu ! Vous ne rencontrerez jamais celui-là. +1 point.${S.streak >= 3 ? ` Série de ${S.streak} 🔥` : ""} Lisez les explications avant de continuer 😉`
+          : "💀 Raté ! Celui-là, en revanche, vous pourriez le croiser…"}
+      </div>`));
+  }
+
+  if (S.phase === "intro") {
+    const p = $(`<div class="panel">
+      <div class="big">🐾</div>
+      <h2>Quel animal ne rencontrerez-vous jamais ?</h2>
+      <p class="rules">À chaque manche, <b>4 cartes</b> d'animaux s'affichent. <b>Un seul</b> est un animal que vous ne rencontrerez <b>jamais</b> : soit une créature <b>mythologique ou imaginaire</b> (qui n'a jamais existé), soit une espèce <b>disparue</b> (qui a existé, mais n'existe plus).</p>
+      <p class="rules">Cliquez sur celui qui vous semble <b>le moins réel des quatre</b>. Plus les manches avancent, plus les imposteurs deviennent <b>plausibles</b> et les animaux réels <b>étranges</b>… jusqu'au niveau IMPOSSIBLE.</p>
+      <p class="rules">⚠️ Une seule vie : une erreur et la partie s'arrête. Chaque bonne réponse rapporte 1 point, les explications s'affichent après chaque manche.</p>
+      <button class="main go" id="start">Commencer 🎮</button>
+      <div class="mp-menu-row">
+        <button class="main" id="mp-create">👥 Créer une partie en ligne</button>
+        <button class="ghost" id="mp-join">🔑 Rejoindre une partie</button>
+      </div>
+      <p class="hint">Astuce clavier : <span class="kbd">1</span>–<span class="kbd">4</span> pour choisir, <span class="kbd">Entrée</span> pour continuer, <span class="kbd">Échap</span> pour fermer une fiche.</p>
+    </div>`);
+    app.appendChild(p);
+    p.querySelector("#start").onclick = () => { S.phase = "playing"; save(); render(); };
+    p.querySelector("#mp-create").onclick = () => mpOpenMenu("create");
+    p.querySelector("#mp-join").onclick = () => mpOpenMenu("join");
+    return;
+  }
+
+  const grid = $('<div class="grid"></div>');
+  const animCards = S.phase === "playing" && !answered && soloAnimRound !== S.roundIndex;
+  if (animCards) soloAnimRound = S.roundIndex;
+  S.round.cards.forEach((c, i) => {
+    const b = badge(c);
+    const isChosen = S.selected === c.n;
+    let cls = "card";
+    if (!answered) cls += " play";
+    else if (c.kind !== "real") cls += " ok-imp";
+    else if (isChosen) cls += " win";
+    else cls += " miss";
+    const dim = answered && c.kind === "real" ? " dim" : "";
+    const card = $(`<div class="${cls}" style="${animCards ? `animation-delay:${i * 70}ms` : "animation:none"}" data-n="${esc(c.n)}" role="button" ${answered ? "" : 'tabindex="0" aria-label="Choisir : ' + esc(c.n) + '"'}>
+      <div class="imgwrap">
+        ${PHOTOS[c.n]
+          ? `<img class="zoomable${dim}" src="${PHOTOS[c.n]}" alt="${esc(c.n)}" decoding="async">`
+          : `<div class="emo${dim}">${c.e}</div>`}
+      </div>
+      <div class="name">${esc(c.n)}</div>
+      ${answered ? `<span class="badge ${b.c}">${b.t}</span>
+        <div class="expl"><p>${esc(c.d)}</p><button data-info="${esc(c.n)}">En savoir plus →</button></div>` : ""}
+    </div>`);
+    if (!answered) {
+      card.onclick = () => pick(c.n);
+      card.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(c.n); } };
+    }
+    grid.appendChild(card);
+  });
+  app.appendChild(grid);
+
+  if (S.phase === "playing") {
+    const act = $(`<div class="actions">
+      <button class="ghost" id="restart" aria-label="Recommencer une partie">Recommencer</button>
+      <button class="main" id="next" ${answered ? "" : "disabled"} aria-label="Manche suivante">Manche suivante →</button>
+    </div>`);
+    app.appendChild(act);
+    act.querySelector("#restart").onclick = restart;
+    act.querySelector("#next").onclick = nextRound;
+  }
+
+  if (S.phase === "gameover") {
+    const p = $(`<div class="panel dead">
+      <div class="big">💀</div>
+      <h2>Partie terminée !</h2>
+      <p class="rules" style="text-align:center">Celui que vous ne rencontrerez jamais était : <span class="target">${esc(imp.n)}</span>
+      <span style="color:rgba(255,255,255,.4)">(${imp.kind === "gone" ? "il a existé, puis a disparu" : "il n'a jamais existé"})</span></p>
+      <div class="resultstats">
+        <span>Score : <b>${S.score}</b></span>
+        <span>Manches atteintes : <b>${S.roundIndex + 1}</b></span>
+        <span>Meilleure série : <b>${S.best}</b></span>
+      </div>
+      <p class="alltime">🏆 Record toutes parties : série de <b>${R.bestStreak}</b> · meilleur score <b>${R.bestScore}</b></p>
+      <button class="main go" id="again">🔄 Recommencer une partie</button>
+      <p class="hint"><button class="ghost" id="share">📤 Partager mon score</button></p>
+    </div>`);
+    app.appendChild(p);
+    p.querySelector("#again").onclick = restart;
+    p.querySelector("#share").onclick = async () => {
+      const txt = `🐾 Quel animal ne rencontrerez-vous jamais ?\nScore : ${S.score} · Manche ${S.roundIndex + 1} · Série record : ${R.bestStreak}\nLequelNexistePas`;
+      try { await navigator.clipboard.writeText(txt); toast("Score copié dans le presse-papiers !"); }
+      catch (e) { toast("Copie impossible sur ce navigateur."); }
+    };
+  }
+  if (modalCard) renderModal();
+}
+
+function toast(msg) {
+  const t = $(`<div class="toast">${esc(msg)}</div>`);
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2200);
+}
+
+function pick(n) {
+  if (S.selected !== null || S.phase !== "playing") return;
+  const c = S.round.cards.find((x) => x.n === n);
+  if (!c) return;
+  closeModal();
+  if (c.kind !== "real") {
+    S.streak += 1; S.best = Math.max(S.best, S.streak);
+    S.score += 1; S.ok += 1;
+    sound("good");
+  } else {
+    S.streak = 0; S.ko += 1; S.phase = "gameover";
+    sound("bad");
+  }
+  S.selected = n;
+  bumpRecords(); save(); render();
+}
+function nextRound() {
+  if (S.selected === null || S.phase !== "playing") return;
+  S.used = [...S.used, ...S.round.cards.map((c) => c.n)];
+  S.roundIndex += 1;
+  S.round = makeRound(S.roundIndex, S.used);
+  S.selected = null;
+  closeModal();
+  save(); render();
+}
+function restart() { S = { ...fresh(), phase: "playing" }; save(); soloAnimRound = -9; render(); }
+
+// ================== MULTIJOUEUR EN LIGNE (jusqu'à 4, pair-à-pair) ==================
+const MP_PREFIX = "qanep2-";
+const MP_MAXP = 4;
+const MP_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const MP_PSEUDO_KEY = "qa-pseudo";
+let MP_ROUNDS = 10;
+let MP_ROUND_MS = 20000;
+let MP_GRACE_MS = 1500;
+let MP_RESULTS_MS = 6500;
+let MP = null;
+let mpTransportFactory = null;
+let mpTick = null;
+
+function mpTune(rounds, roundMs, graceMs, resultsMs) { MP_ROUNDS = rounds; MP_ROUND_MS = roundMs; MP_GRACE_MS = graceMs; MP_RESULTS_MS = resultsMs; }
+function mpPseudo() { let p = (localStorage.getItem(MP_PSEUDO_KEY) || "").trim().slice(0, 12); if (!p) p = "Joueur" + Math.floor(100 + Math.random() * 900); return p; }
+function mpSetPseudo(p) { try { localStorage.setItem(MP_PSEUDO_KEY, String(p).trim().slice(0, 12)); } catch (e) {} }
+
+function mpLoadNet(cb) {
+  if (globalThis.__TEST_TRANSPORT) { mpTransportFactory = globalThis.__TEST_TRANSPORT; cb(null); return; }
+  const go = () => { mpTransportFactory = peerjsTransport; cb(null); };
+  if (window.Peer) { go(); return; }
+  const s = document.createElement("script");
+  s.src = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+  s.onload = go;
+  s.onerror = () => cb("Connexion au module réseau impossible : le multijoueur nécessite internet (le solo fonctionne sans).");
+  document.head.appendChild(s);
+}
+
+function peerjsTransport(role, code, h) {
+  return new Promise((res, rej) => {
+    let settled = false;
+    const fail = (m) => { if (!settled) { settled = true; rej(m); } };
+    if (role === "host") {
+      const peer = new Peer(MP_PREFIX + code);
+      const conns = {};
+      peer.on("open", () => { if (!settled) { settled = true; res({
+        role, id: peer.id,
+        sendTo: (pid, o) => { const c = conns[pid]; if (c && c.open) c.send(o); },
+        broadcast: (o) => { for (const pid in conns) { const c = conns[pid]; if (c.open) c.send(o); } },
+        closeTo: (pid) => { const c = conns[pid]; if (c) c.close(); delete conns[pid]; },
+        close: () => { try { peer.destroy(); } catch (e) {} },
+      }); } });
+      peer.on("error", (e) => fail(e.type === "unavailable-id" ? "Ce code est déjà utilisé, recréez une partie." : "Réseau indisponible (" + e.type + ")."));
+      peer.on("connection", (conn) => {
+        conn.on("open", () => { conns[conn.peer] = conn; try { h.onJoin(conn.peer); } catch (err) {} });
+        conn.on("data", (d) => { try { h.onMessage(conn.peer, d); } catch (err) {} });
+        const gone = () => { if (conns[conn.peer] === conn) { delete conns[conn.peer]; try { h.onLeave(conn.peer); } catch (err) {} } };
+        conn.on("close", gone);
+        conn.on("error", gone);
+      });
+    } else {
+      const peer = new Peer();
+      peer.on("error", (e) => fail(e.type === "peer-unavailable" ? "Aucune partie avec ce code. Vérifiez-le ou recréez-la." : "Réseau indisponible (" + e.type + ")."));
+      peer.on("open", () => {
+        const conn = peer.connect(MP_PREFIX + code, { reliable: true });
+        conn.on("open", () => { if (!settled) { settled = true; res({
+          role, id: peer.id,
+          send: (o) => { if (conn.open) conn.send(o); },
+          close: () => { try { peer.destroy(); } catch (e) {} },
+        }); } });
+        conn.on("data", (d) => { try { h.onMessage(d); } catch (err) {} });
+        conn.on("close", () => { try { h.onClose(); } catch (err) {} });
+        conn.on("error", () => { try { h.onClose(); } catch (err) {} });
+      });
+    }
+  });
+}
+
+function mpOpenMenu(mode, code) {
+  closeModal();
+  MP = { role: "menu", phase: "menu", mode, menuCode: code || "", pseudo: mpPseudo(), players: [], roundIndex: -1, cards: null, roundChoice: 10, totalRounds: 0 };
+  mpRender();
+}
+function mpFail(msg) { if (MP && MP.phase !== "error") { MP.error = String(msg); MP.phase = "error"; mpRender(); } }
+function mpQuit() {
+  if (!MP) return;
+  clearInterval(mpTick);
+  try { if (MP.role === "host" && MP.net) { MP.net.broadcast({ t: "bye" }); MP.net.close(); } else if (MP.net) { MP.net.send({ t: "bye" }); MP.net.close(); } } catch (e) {}
+  MP = null;
+  render();
+}
+
+function mpCreateGame() {
+  closeModal();
+  MP = { role: "host", phase: "connecting", code: "", pseudo: mpPseudo(), players: [], used: [], rounds: [], roundIndex: -1, answers: null, timer: null, waitTimer: null, cards: null, myPick: null, results: null, resultsImp: null, final: null, deadlineAt: 0, roundChoice: 10, totalRounds: 0 };
+  mpRender();
+  mpLoadNet((err) => {
+    if (err) return mpFail(err);
+    const tryCode = (attempt) => {
+      const code = Array.from({ length: 4 }, () => MP_ALPHABET[Math.floor(Math.random() * MP_ALPHABET.length)]).join("");
+      mpTransportFactory("host", code, { onJoin: () => {}, onLeave: mpHostLeave, onMessage: mpHostMsg })
+        .then((net) => {
+          if (!MP || MP.role !== "host") { try { net.close(); } catch (e) {} return; }
+          MP.code = code; MP.net = net; MP.phase = "lobby";
+          MP.players = [{ id: "host", pseudo: MP.pseudo, score: 0, streak: 0, connected: true, answered: false, lastPts: null, lastOk: null, pick: null, ms: 0 }];
+          mpRender();
+        })
+        .catch((e) => { if (attempt < 4) tryCode(attempt + 1); else mpFail(e); });
+    };
+    tryCode(0);
+  });
+}
+
+function mpJoinGame(code) {
+  closeModal();
+  code = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  MP = { role: "guest", phase: "connecting", code, pseudo: mpPseudo(), players: [], roundIndex: -1, cards: null, myPick: null, myMs: 0, results: null, resultsImp: null, final: null, deadlineAt: 0, timer: null };
+  mpRender();
+  if (code.length !== 4) return mpFail("Le code doit contenir 4 caractères (lettres et chiffres).");
+  mpLoadNet((err) => {
+    if (err) return mpFail(err);
+    mpTransportFactory("guest", code, {
+      onMessage: mpGuestMsg,
+      onClose: () => { if (MP && MP.phase !== "error" && MP.phase !== "menu") mpFail("L'hôte a quitté la partie."); },
+    }).then((net) => {
+      if (!MP || MP.role !== "guest") { try { net.close(); } catch (e) {} return; }
+      MP.net = net;
+      net.send({ t: "hello", pseudo: MP.pseudo });
+    }).catch((e) => mpFail(e));
+  });
+}
+
+// ---------- hôte ----------
+function mpHostMsg(pid, m) {
+  if (!MP || MP.role !== "host" || !m || typeof m !== "object") return;
+  if (m.t === "hello") {
+    if (MP.phase !== "lobby" || MP.players.length >= MP_MAXP) { MP.net.sendTo(pid, { t: "full" }); setTimeout(() => { try { MP.net.closeTo(pid); } catch (e) {} }, 60); return; }
+    MP.players.push({ id: pid, pseudo: String(m.pseudo || "Joueur").slice(0, 12), score: 0, streak: 0, connected: true, answered: false, lastPts: null, lastOk: null, pick: null, ms: 0 });
+    MP.net.sendTo(pid, { t: "welcome", you: pid });
+    MP.net.broadcast({ t: "lobby", players: MP.players.map((p) => ({ id: p.id, pseudo: p.pseudo, score: p.score, connected: p.connected })) });
+    mpRender();
+  } else if (m.t === "answer") {
+    mpHostAnswer(pid, m);
+  } else if (m.t === "bye") {
+    mpHostLeave(pid);
+  }
+}
+function mpHostLeave(pid) {
+  if (!MP || MP.role !== "host") return;
+  const p = MP.players.find((x) => x.id === pid);
+  if (!p) return;
+  if (MP.phase === "lobby" || MP.phase === "menu") {
+    MP.players = MP.players.filter((x) => x.id !== pid);
+    MP.net.broadcast({ t: "lobby", players: MP.players.map((q) => ({ id: q.id, pseudo: q.pseudo, score: q.score, connected: q.connected })) });
+  } else {
+    p.connected = false; p.answered = true;
+  }
+  mpRender();
+}
+function mpHostStart() {
+  if (!MP || MP.role !== "host" || MP.phase !== "lobby" || MP.players.length < 2) return;
+  const nRounds = [5, 10, 15, 20].includes(MP.roundChoice) ? MP.roundChoice : MP_ROUNDS;
+  MP.totalRounds = nRounds;
+  MP.used = []; MP.rounds = [];
+  for (let i = 0; i < nRounds; i++) { const r = makeRound(i, MP.used); MP.rounds.push(r.cards.map((c) => c.n)); MP.used.push(...r.cards.map((c) => c.n)); }
+  MP.players.forEach((p) => { p.score = 0; p.streak = 0; p.lastPts = null; p.lastOk = null; p.pick = null; p.answered = false; });
+  MP.roundIndex = -1;
+  MP.net.broadcast({ t: "start", players: MP.players.map((p) => ({ id: p.id, pseudo: p.pseudo })), rounds: nRounds });
+  mpNextRound();
+}
+function mpNextRound() {
+  clearTimeout(MP.waitTimer);
+  MP.roundIndex += 1;
+  if (MP.roundIndex >= MP.rounds.length) return mpHostEnd();
+  const names = MP.rounds[MP.roundIndex];
+  MP.cards = names.map((n) => DATA.find((a) => a.n === n)).filter(Boolean);
+  MP.players.forEach((p) => { p.answered = false; p.pick = null; p.ms = 0; });
+  MP.myPick = null; MP.myMs = 0;
+  MP.phase = "round";
+  MP.deadlineAt = Date.now() + MP_ROUND_MS;
+  MP.net.broadcast({ t: "round", index: MP.roundIndex, names, dur: MP_ROUND_MS });
+  clearTimeout(MP.timer);
+  MP.timer = setTimeout(mpHostFinishRound, MP_ROUND_MS + MP_GRACE_MS);
+  mpRender();
+}
+function mpHostAnswer(pid, m) {
+  if (!MP || MP.role !== "host" || MP.phase !== "round" || m.index !== MP.roundIndex) return;
+  const p = MP.players.find((x) => x.id === pid);
+  if (!p || p.answered) return;
+  p.answered = true;
+  p.pick = (m.pick && MP.cards.some((c) => c.n === m.pick)) ? m.pick : null;
+  p.ms = typeof m.ms === "number" ? m.ms : MP_ROUND_MS;
+  const actives = MP.players.filter((x) => x.connected);
+  if (actives.every((x) => x.answered)) mpHostFinishRound();
+  else mpRender();
+}
+function mpHostFinishRound() {
+  if (!MP || MP.role !== "host" || MP.phase !== "round") return;
+  clearTimeout(MP.timer);
+  const imp = MP.cards.find((c) => c.kind !== "real");
+  MP.resultsImp = imp.n;
+  MP.results = MP.players.map((p) => {
+    const ok = p.answered && p.pick === imp.n;
+    let pts = 0;
+    if (ok) {
+      const speed = Math.max(0, 1 - p.ms / MP_ROUND_MS);
+      pts = 100 + Math.round(50 * speed);
+      p.streak += 1;
+      pts += Math.min(50, (p.streak - 1) * 10);
+    } else { p.streak = 0; }
+    p.score += pts; p.lastOk = ok; p.lastPts = pts;
+    return { id: p.id, pseudo: p.pseudo, ok, pick: p.pick, pts, score: p.score, connected: p.connected };
+  });
+  MP.phase = "results";
+  MP.resultsAt = Date.now();
+  MP.net.broadcast({ t: "results", index: MP.roundIndex, imp: imp.n, rows: MP.results, last: MP.roundIndex >= MP.rounds.length - 1 });
+  const me = MP.results.find((r) => r.id === "host");
+  sound(me && me.ok ? "good" : "bad");
+  MP.waitTimer = setTimeout(mpNextRound, MP_RESULTS_MS);
+  mpRender();
+}
+function mpHostEnd() {
+  MP.phase = "final";
+  MP.final = [...MP.players].sort((a, b) => b.score - a.score).map((p) => ({ pseudo: p.pseudo, score: p.score, connected: p.connected }));
+  MP.net.broadcast({ t: "end", ranking: MP.final });
+  mpRender();
+}
+function mpHostRestart() {
+  if (!MP || MP.role !== "host") return;
+  clearInterval(mpTick);
+  MP.phase = "lobby";
+  MP.players.forEach((p) => { p.score = 0; p.streak = 0; });
+  MP.net.broadcast({ t: "lobby", players: MP.players.map((q) => ({ id: q.id, pseudo: q.pseudo, score: 0, connected: q.connected })) });
+  mpRender();
+}
+
+// ---------- invité ----------
+function mpGuestMsg(m) {
+  if (!MP || MP.role !== "guest" || !m || typeof m !== "object") return;
+  if (m.t === "welcome") { MP.myId = m.you; MP.phase = "lobby"; }
+  else if (m.t === "full") { MP.error = "Partie complète (4 joueurs max) ou déjà lancée."; MP.phase = "error"; }
+  else if (m.t === "lobby") { MP.phase = "lobby"; MP.players = m.players.map((p) => ({ ...p, streak: 0, answered: false, pick: null })); }
+  else if (m.t === "start") { MP.players = m.players.map((p) => ({ ...p, score: 0, streak: 0, answered: false, pick: null })); MP.totalRounds = (typeof m.rounds === "number" && m.rounds > 0) ? m.rounds : MP_ROUNDS; }
+  else if (m.t === "round") {
+    clearInterval(mpTick);
+    MP.phase = "round"; MP.roundIndex = m.index;
+    MP.cards = m.names.map((n) => DATA.find((a) => a.n === n)).filter(Boolean);
+    MP.myPick = null; MP.myMs = 0;
+    MP.deadlineAt = Date.now() + m.dur;
+    clearTimeout(MP.timer);
+    MP.timer = setTimeout(() => { if (MP && MP.role === "guest" && MP.phase === "round") { MP.phase = "answered"; MP.net.send({ t: "answer", index: MP.roundIndex, pick: null, ms: m.dur }); mpRender(); } }, m.dur);
+  }
+  else if (m.t === "results") {
+    clearTimeout(MP.timer); clearInterval(mpTick);
+    MP.phase = "results"; MP.results = m.rows; MP.resultsImp = m.imp;
+    const me = m.rows.find((r) => r.id === MP.myId);
+    sound(me && me.ok ? "good" : "bad");
+  }
+  else if (m.t === "end") { clearInterval(mpTick); MP.phase = "final"; MP.final = m.ranking; }
+  else if (m.t === "bye") { MP.error = "L'hôte a fermé la partie."; MP.phase = "error"; }
+  mpRender();
+}
+function mpAnswer(name) {
+  if (!MP || MP.phase !== "round" || !MP.cards) return;
+  if (!MP.cards.some((c) => c.n === name)) return;
+  if (MP.role === "host") {
+    if (MP.myPick !== null) return;
+    MP.myPick = name;
+    MP.myMs = Math.max(0, Math.min(MP_ROUND_MS, Date.now() - (MP.deadlineAt - MP_ROUND_MS)));
+    mpHostAnswer("host", { t: "answer", index: MP.roundIndex, pick: name, ms: MP.myMs });
+  } else if (MP.role === "guest") {
+    if (MP.myPick !== null) return;
+    MP.myPick = name;
+    MP.myMs = Math.max(0, Math.min(MP_ROUND_MS, Date.now() - (MP.deadlineAt - MP_ROUND_MS)));
+    MP.phase = "answered";
+    MP.net.send({ t: "answer", index: MP.roundIndex, pick: name, ms: MP.myMs });
+    mpRender();
+  }
+}
+function mpKeyPick(i) {
+  if (!MP || MP.phase !== "round" || !MP.cards) return;
+  const c = MP.cards[i];
+  if (c) mpAnswer(c.n);
+}
+
+// ---------- rendu ----------
+function mpTimerBar() {
+  const left = Math.max(0, MP.deadlineAt - Date.now());
+  const pct = Math.max(0, Math.min(100, 100 * left / MP_ROUND_MS));
+  return `<div class="timerbar${left < 5000 ? " low" : ""}" role="timer"><i style="width:${pct}%"></i></div>`;
+}
+function mpHead(sub) {
+  const h = $(`<header class="bar">
+    <div><h1>🐾 Quel animal ne <span>rencontrerez-vous jamais</span> ?</h1>
+    <p class="sub">${sub}</p></div>
+    <div class="stats"><button class="soundbtn" id="mute" aria-label="Couper ou activer les sons">${muted ? "🔇" : "🔊"}</button>
+    <button class="ghost" id="mp-quit" aria-label="Quitter la partie en ligne">Quitter</button></div>
+  </header>`);
+  h.querySelector("#mute").onclick = () => { muted = !muted; localStorage.setItem("qa-muted", muted ? "1" : "0"); mpRender(); };
+  h.querySelector("#mp-quit").onclick = mpQuit;
+  return h;
+}
+function mpPlayersList(meId) {
+  return `<div class="players">` + MP.players.map((p) =>
+    `<div class="player${p.id === meId ? " me" : ""}"><span>${p.id === "host" ? "👑 " : ""}${esc(p.pseudo)}${p.id === meId ? " (toi)" : ""}</span><span class="dot">${p.connected === false ? "💤" : "✅"}</span></div>`
+  ).join("") + `</div>`;
+}
+function mpCardGrid(revealed) {
+  const grid = $('<div class="grid"></div>');
+  const animCards = !revealed && mpAnimRound !== MP.roundIndex;
+  if (animCards) mpAnimRound = MP.roundIndex;
+  MP.cards.forEach((c, i) => {
+    const b = badge(c);
+    let cls = "card";
+    const chosen = MP.myPick === c.n;
+    if (!revealed) cls += " play";
+    else if (MP.resultsImp === c.n) cls += " ok-imp";
+    else if (chosen) cls += " win";
+    else cls += " miss";
+    if (chosen && !revealed) cls += " chosen";
+    const dim = revealed && MP.resultsImp !== c.n && !chosen ? " dim" : "";
+    const card = $(`<div class="${cls}" style="${animCards ? `animation-delay:${i * 70}ms` : "animation:none"}" ${!revealed ? 'role="button" tabindex="0" aria-label="Choisir : ' + esc(c.n) + '"' : ""}>
+      <div class="imgwrap">${PHOTOS[c.n] ? `<img class="zoomable${dim}" src="${PHOTOS[c.n]}" alt="${esc(c.n)}" decoding="async">` : `<div class="emo${dim}">${c.e}</div>`}</div>
+      <div class="name">${esc(c.n)}</div>
+      ${revealed ? `<span class="badge ${b.c}">${b.t}</span>
+        <div class="expl"><p>${esc(c.d)}</p><button data-info="${esc(c.n)}">En savoir plus →</button></div>` : ""}
+    </div>`);
+    if (!revealed) {
+      card.onclick = () => mpAnswer(c.n);
+      card.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); mpAnswer(c.n); } };
+    }
+    grid.appendChild(card);
+  });
+  return grid;
+}
+function mpScoresTable(meId) {
+  const rows = [...MP.results].sort((a, b) => b.score - a.score);
+  return `<table class="scores"><thead><tr><th>Joueur</th><th>Réponse</th><th class="num">Manche</th><th class="num">Total</th></tr></thead>
+  <tbody>` + rows.map((r) => `<tr class="${r.id === meId ? "me" : ""}"><td>${esc(r.pseudo)}${r.connected === false ? " (déconnecté)" : ""}</td>
+    <td>${r.ok ? "✅" : r.pick ? "❌" : "⏱️"}</td><td class="num">+${r.pts}</td><td class="num">${r.score}</td></tr>`).join("") + `</tbody></table>
+  <p class="mp-wait">Prochaine manche dans un instant…</p>`;
+}
+function mpRender() {
+  if (!MP) return render();
+  clearInterval(mpTick);
+  closeModal();
+  homeBtn.hidden = false;
+  app.innerHTML = "";
+  app.appendChild(mpHead(MP.role === "host" ? "Partie en ligne : hôte" : MP.role === "guest" ? "Partie en ligne : invité" : "Partie en ligne"));
+
+  if (MP.phase === "menu") {
+    const creating = MP.mode === "create";
+    const p = $(`<div class="panel">
+      <div class="big">${creating ? "👥" : "🔑"}</div>
+      <h2>${creating ? "Créer une partie en ligne" : "Rejoindre une partie"}</h2>
+      <p class="rules" style="text-align:center">Jusqu'à 4 joueurs, chacun sur son appareil. Crée une partie, partage le code à 4 caractères, et lancez-vous !</p>
+      <p style="margin-top:1rem"><input class="mp-input" id="mp-pseudo" maxlength="12" placeholder="Ton pseudo" value="${esc(MP.pseudo)}" aria-label="Ton pseudo"></p>
+      ${creating ? "" : `<p style="margin-top:.6rem"><input class="mp-input" id="mp-code" maxlength="4" placeholder="Code de la partie (ex : KZP4)" value="${esc(MP.menuCode)}" style="text-transform:uppercase;letter-spacing:.2em" aria-label="Code de la partie"></p>`}
+      <div class="mp-menu-row" style="margin-top:1.1rem">
+        <button class="main" id="mp-go">${creating ? "Créer le salon" : "Rejoindre"}</button>
+        <button class="ghost" id="mp-cancel">Annuler</button>
+      </div>
+      <p class="hint">Le multijoueur nécessite une connexion internet : les navigateurs se connectent directement entre eux.</p>
+    </div>`);
+    app.appendChild(p);
+    p.querySelector("#mp-cancel").onclick = () => { MP = null; render(); };
+    p.querySelector("#mp-go").onclick = () => {
+      const pseudo = p.querySelector("#mp-pseudo").value.trim().slice(0, 12);
+      if (!pseudo) { toast("Choisis un pseudo 🙂"); return; }
+      mpSetPseudo(pseudo); MP.pseudo = pseudo;
+      if (creating) mpCreateGame();
+      else mpJoinGame(p.querySelector("#mp-code").value);
+    };
+    return;
+  }
+
+  if (MP.phase === "connecting") {
+    app.appendChild($(`<div class="panel"><div class="big">⏳</div><h2>Connexion…</h2>
+      <p class="rules" style="text-align:center">${MP.role === "guest" ? "Recherche de la partie " + esc(MP.code) + "…" : "Création du salon…"}</p></div>`));
+    return;
+  }
+  if (MP.phase === "error") {
+    const p = $(`<div class="panel dead"><div class="big">🚫</div><h2>Oups</h2>
+      <p class="rules" style="text-align:center">${esc(MP.error || "Erreur de connexion.")}</p>
+      <button class="main go" id="mp-back">Retour au menu</button></div>`);
+    app.appendChild(p);
+    p.querySelector("#mp-back").onclick = () => { MP = null; render(); };
+    return;
+  }
+
+  if (MP.phase === "lobby") {
+    const isHost = MP.role === "host";
+    const count = MP.players.filter((x) => x.connected !== false).length;
+    const p = $(`<div class="panel">
+      <div class="big">${isHost ? "👑" : "🔑"}</div>
+      <h2>${isHost ? "Salon créé ! Partage ce code :" : "En attente de l'hôte 🕐"}</h2>
+      <div class="mp-code">${esc(MP.code)}</div>
+      ${isHost ? `<p class="hint">Joueurs : ${count}/${MP_MAXP} · garde cet onglet ouvert tant que la partie dure.</p>` : `<p class="hint">Code : ${esc(MP.code)}</p>`}
+      ${isHost ? `<div class="mp-menu-row"><button class="ghost" id="mp-copy">🔗 Copier le lien d'invitation</button></div>` : ""}
+      ${mpPlayersList(MP.role === "host" ? "host" : MP.myId)}
+      ${isHost ? `<p class="hint" style="margin-top:.9rem">Nombre de manches :
+        <select id="mp-rounds" class="mp-input" style="display:inline-block;width:auto;padding:.35rem .6rem;margin-left:.4rem" aria-label="Nombre de manches">
+          <option value="5">5 manches</option>
+          <option value="10" selected>10 manches</option>
+          <option value="15">15 manches</option>
+          <option value="20">20 manches</option>
+        </select></p>
+      <button class="main go" id="mp-start" ${count >= 2 ? "" : "disabled"}>Lancer la partie (${MP.roundChoice || 10} manches) 🎮</button>
+      <p class="hint">${count >= 2 ? "" : "En attente d'au moins un autre joueur…"}</p>` : ""}
+    </div>`);
+    app.appendChild(p);
+    if (isHost) {
+      const sel = p.querySelector("#mp-rounds");
+      if (sel) { sel.value = String(MP.roundChoice || 10); sel.onchange = () => { const v = Number(sel.value); MP.roundChoice = [5, 10, 15, 20].includes(v) ? v : 10; const b = p.querySelector("#mp-start"); if (b) b.textContent = `Lancer la partie (${MP.roundChoice} manches) 🎮`; }; }
+      p.querySelector("#mp-copy").onclick = async () => {
+        const link = location.href.split("#")[0] + "#" + MP.code;
+        try { await navigator.clipboard.writeText(link); toast("Lien copié ! Envoie-le à tes amis 😉"); }
+        catch (e) { toast("Copie impossible : partage le code " + MP.code); }
+      };
+      p.querySelector("#mp-start").onclick = mpHostStart;
+    }
+    return;
+  }
+
+  if (MP.phase === "round" || MP.phase === "answered") {
+    const answered = MP.phase === "answered";
+    const actives = MP.players.filter((x) => x.connected !== false).length;
+    const done = MP.role === "host" ? MP.players.filter((x) => x.connected !== false && x.answered).length : 0;
+    app.appendChild($(`<div class="roundbar">
+      <span class="pill" style="background:rgba(255,255,255,.1)">Manche ${MP.roundIndex + 1}/${MP.totalRounds || (MP.rounds ? MP.rounds.length : MP_ROUNDS)}</span>
+      <span class="count">👥 ${MP.players.length} joueurs</span>
+    </div>`));
+    app.appendChild($(mpTimerBar()));
+    app.appendChild(mpCardGrid(false));
+    app.appendChild($(`<p class="mp-wait">${answered
+      ? "Réponse envoyée ! En attente des autres joueurs… ⏳"
+      : "Trouve l'animal que tu ne rencontreras jamais, avant la fin du chrono !"}</p>`));
+    if (MP.role === "host" && !answered) app.appendChild($(`<p class="mp-wait">${done}/${actives} ont répondu</p>`));
+    if (answered && MP.role === "host") app.appendChild($(`<p class="mp-wait">${done}/${actives} ont répondu</p>`));
+    clearInterval(mpTick);
+    mpTick = setInterval(() => {
+      if (!MP || (MP.phase !== "round" && MP.phase !== "answered")) { clearInterval(mpTick); return; }
+      const bar = document.querySelector(".timerbar");
+      if (bar) {
+        const left = Math.max(0, MP.deadlineAt - Date.now());
+        const inner = bar.querySelector("i");
+        if (inner) inner.style.width = Math.max(0, Math.min(100, 100 * left / MP_ROUND_MS)) + "%";
+        bar.classList.toggle("low", left < 5000);
+      }
+    }, 120);
+    return;
+  }
+
+  if (MP.phase === "results") {
+    const me = MP.results.find((r) => r.id === (MP.role === "host" ? "host" : MP.myId));
+    const ok = me && me.ok;
+    app.appendChild($(`<div class="roundbar">
+      <span class="pill" style="background:rgba(255,255,255,.1)">Manche ${MP.roundIndex + 1} : résultats</span>
+      <span class="count">C'était : ${esc(MP.resultsImp)}</span>
+    </div>`));
+    app.appendChild($(`<div class="banner ${ok ? "good" : "bad"}">${ok ? `🎉 Bien vu ! +${me.pts} points` : (me && me.pick ? "💀 Raté… celui-là, tu peux le croiser !" : "⏱️ Temps écoulé, pas de réponse.")}</div>`));
+    app.appendChild(mpCardGrid(true));
+    app.appendChild($(mpScoresTable(MP.role === "host" ? "host" : MP.myId)));
+    return;
+  }
+
+  if (MP.phase === "final") {
+    const medals = ["🥇", "🥈", "🥉", "4️⃣"];
+    const list = MP.final.map((r, i) => `<div class="player"><span>${medals[i] || "⭐"} ${esc(r.pseudo)}</span><span class="dot"><b>${r.score}</b> pts</span></div>`).join("");
+    const isHost = MP.role === "host";
+    const p = $(`<div class="panel">
+      <div class="big">🏆</div><h2>Partie terminée !</h2>
+      <div class="players" style="margin-top:1.1rem">${list}</div>
+      ${isHost ? `<button class="main go" id="mp-again">Rejouer 🔁</button>` : `<p class="hint">L'hôte peut relancer une partie.</p>`}
+      <p class="hint">🏆 Score solo record conservé : série de <b>${R.bestStreak}</b></p>
+    </div>`);
+    app.appendChild(p);
+    if (isHost) p.querySelector("#mp-again").onclick = mpHostRestart;
+    return;
+  }
+}
+
+function renderModal() {
+  const c = modalCard;
+  document.querySelector(".modal")?.remove();
+  const b = badge(c);
+  const m = $(`<div class="modal" role="dialog" aria-modal="true" aria-label="Fiche : ${esc(c.n)}">
+    <div class="box">
+      <div class="head">
+        ${PHOTOS[c.n] ? `<img src="${PHOTOS[c.n]}" alt="${esc(c.n)}">` : `<span class="emo">${c.e}</span>`}
+        <div><h3>${esc(c.n)}</h3><div class="kind ${b.c}">${b.t}</div></div>
+      </div>
+      ${c.kind === "gone" ? `<p class="tag gone">Espèce réelle disparue ${esc(c.x)}. Elle a existé — mais vous ne la rencontrerez jamais.</p>` : ""}
+      ${c.kind === "fake" ? `<p class="tag fake">Créature fictive : cet animal n'a jamais existé.</p>` : ""}
+      ${c.kind === "real" && c.u ? `<p class="tag real">🛡️ Liste rouge de l'UICN : ${["DOM", "NE", "VAR"].includes(c.u) ? UICN[c.u] : esc(c.u) + " — " + UICN[c.u]}</p>` : ""}
+      <p class="m">${esc(c.m)}</p>
+      ${c.w ? `<a class="wiki" href="${esc(c.w)}" target="_blank" rel="noopener noreferrer">📖 Voir sur Wikipédia</a>` : ""}
+      <button class="ghost close" aria-label="Fermer la fiche">Fermer</button>
+    </div>
+  </div>`);
+  m.addEventListener("click", (e) => { if (e.target === m) closeModal(); });
+  m.querySelector(".close").onclick = closeModal;
+  document.body.appendChild(m);
+  m.querySelector(".close").focus();
+}
+function closeModal() { modalCard = null; document.querySelector(".modal")?.remove(); }
+
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-info]");
+  if (btn) { modalCard = (S.round && S.round.cards.find((c) => c.n === btn.dataset.info)) || (MP && MP.cards ? MP.cards.find((c) => c.n === btn.dataset.info) : null) || null; if (modalCard) renderModal(); }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { closeModal(); return; }
+  if (modalCard) return;
+  if (MP) { if (["1", "2", "3", "4"].includes(e.key)) mpKeyPick(Number(e.key) - 1); return; }
+  if (S.phase === "playing") {
+    if (["1", "2", "3", "4"].includes(e.key) && S.selected === null) {
+      const c = S.round.cards[Number(e.key) - 1];
+      if (c) pick(c.n);
+    } else if ((e.key === "Enter" || e.key === "ArrowRight") && S.selected !== null) nextRound();
+  } else if (S.phase === "intro" && e.key === "Enter") { S.phase = "playing"; save(); render(); }
+  else if (S.phase === "gameover" && e.key === "Enter") restart();
+});
+const mpHash = (location.hash || "").slice(1).toUpperCase().replace(/[^A-Z0-9]/g, "");
+if (/^[A-Z0-9]{4}$/.test(mpHash)) mpOpenMenu("join", mpHash);
+else render();
+</script>
+<footer>Photos : Wikimedia Commons (CC) · Données : Wikipédia / UICN 🐾</footer>
+</body>
+</html>
