@@ -547,7 +547,7 @@ function mpHostLeave(pid) {
 }
 function mpHostStart() {
   if (!MP || MP.role !== "host" || MP.phase !== "lobby" || MP.players.length < 2) return;
-  const nRounds = [5, 10, 15, 20].includes(MP.roundChoice) ? MP.roundChoice : MP_ROUNDS;
+  const nRounds = (Number.isFinite(MP.roundChoice) && MP.roundChoice >= 1 && MP.roundChoice <= 50) ? Math.round(MP.roundChoice) : MP_ROUNDS;
   MP.totalRounds = nRounds;
   MP.used = []; MP.rounds = [];
   for (let i = 0; i < nRounds; i++) { const r = makeRound(i, MP.used); MP.rounds.push(r.cards.map((c) => c.n)); MP.used.push(...r.cards.map((c) => c.n)); }
@@ -787,19 +787,19 @@ function mpRender() {
       ${isHost ? `<div class="mp-menu-row"><button class="ghost" id="mp-copy">🔗 Copier le lien d'invitation</button></div>` : ""}
       ${mpPlayersList(MP.role === "host" ? "host" : MP.myId)}
       ${isHost ? `<p class="hint" style="margin-top:.9rem">Nombre de manches :
-        <select id="mp-rounds" class="mp-input" style="display:inline-block;width:auto;padding:.35rem .6rem;margin-left:.4rem" aria-label="Nombre de manches">
-          <option value="5">5 manches</option>
-          <option value="10" selected>10 manches</option>
-          <option value="15">15 manches</option>
-          <option value="20">20 manches</option>
-        </select></p>
+        <input id="mp-rounds" class="mp-input" type="number" min="1" max="50" step="1" inputmode="numeric" value="${MP.roundChoice || 10}" style="display:inline-block;width:5.2rem;padding:.35rem .6rem;margin-left:.4rem" aria-label="Nombre de manches"> (1 à 50)</p>
       <button class="main go" id="mp-start" ${count >= 2 ? "" : "disabled"}>Lancer la partie (${MP.roundChoice || 10} manches) 🎮</button>
       <p class="hint">${count >= 2 ? "" : "En attente d'au moins un autre joueur…"}</p>` : ""}
     </div>`);
     app.appendChild(p);
     if (isHost) {
       const sel = p.querySelector("#mp-rounds");
-      if (sel) { sel.value = String(MP.roundChoice || 10); sel.onchange = () => { const v = Number(sel.value); MP.roundChoice = [5, 10, 15, 20].includes(v) ? v : 10; const b = p.querySelector("#mp-start"); if (b) b.textContent = `Lancer la partie (${MP.roundChoice} manches) 🎮`; }; }
+      if (sel) {
+        const syncBtn = () => { const b = p.querySelector("#mp-start"); if (b) b.textContent = `Lancer la partie (${MP.roundChoice} manches) 🎮`; };
+        const applyV = (v) => { MP.roundChoice = (Number.isFinite(v) && v >= 1 && v <= 50) ? Math.round(v) : 10; sel.value = String(MP.roundChoice); syncBtn(); };
+        sel.onchange = () => applyV(Number(sel.value));
+        sel.oninput = () => { const v = Number(sel.value); if (Number.isFinite(v) && v >= 1 && v <= 50) { MP.roundChoice = Math.round(v); syncBtn(); } };
+      }
       p.querySelector("#mp-copy").onclick = async () => {
         const link = location.href.split("#")[0] + "#" + MP.code;
         try { await navigator.clipboard.writeText(link); toast("Lien copié ! Envoie-le à tes amis 😉"); }
